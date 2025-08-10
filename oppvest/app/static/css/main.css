@@ -1,0 +1,13 @@
+
+body {
+    background: #d5d5d5;
+    font-family: Helvetica, Arial, sans-serif;
+    text-align: center;
+}
+
+header h1 {
+    color: #2e3c50;
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 2px solid #ccc;
+}
