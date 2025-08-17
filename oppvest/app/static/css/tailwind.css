@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+@source "./oppvest/app/templates/**/*.html";
+@source "./oppvest/app/static/js/**/*.js";
+@source "./oppvest/app/**/*.py";

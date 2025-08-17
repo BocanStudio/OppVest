@@ -1,6 +1,13 @@
 # macOS
 .DS_Store
 
+# Node
+node_modueles/
+*.log
+
+# Tailwind CSS Compiled Outputs
+oppvest/app/static/css/main.css
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
