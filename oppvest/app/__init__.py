@@ -5,9 +5,9 @@ from config import get_config
 
 load_dotenv()
 
+
 def create_app():
     app = Flask(__name__)
-    
     app_env = os.getenv("APP_ENV") or os.getenv("FLASK_ENV")
     app.config.from_object(get_config(app_env))
 
