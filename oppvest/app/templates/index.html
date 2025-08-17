@@ -2,12 +2,36 @@
 
 {% block content %}
     
+    <section class="text-center">
+        <h1 class="text-4xl font-bold tracking-tight">
+            Spot opportunities early. Act with confidence.
+        </h1>
+        <p class="mt-3 text-lg text-slate-600">
+            OppVest surfaces high-level market insights so you can move fast.
+        </p>
+        <div class="mt-6 flex items-center justify-center gap-3">
+            <a href="#" class="inline-flex items-center rounded-xl bg-blue-600 px-5 py-3 text-white font-medium hover:bg-blue-700">
+                Get early access
+            </a>
+            <a href="#" class="inline-flex items-center rounded-xl border border-slate-300 px-5 py-3 hover:bg-white">
+                Learn more
+            </a>
+        </div>
+    </section>
 
-    <p class="text-center font-sans">
-        Flask scaffold running. Hello, world!
-    </p>
+    <section class="mt-12 grid gap-6 sm:grid-cols-3">
+        {% for f in features %}
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h3 class="text-lg font-semibold">{{ f.title }}</h3>
+                <p class="mt-2 text-slate-600">{{ f.desc }}</p>
+            </div>
+        {% endfor %}
+    </section>
 
-    <p class="text-center font-sans underline text-blue-600">
-        Tailwind is working!
-    </p>
+    <section class="mt-14 text-center">
+        <p class="text-slate-600">No spam. Cancel anytime.</p>
+        <a href="#" class="mt-3 inline-flex items-center rounded-xl bg-slate-900 px-5 py-3 text-white font-medium hover:bg-black">
+            Join the waitlist
+        </a>
+    </section>
 {% endblock %}

@@ -4,22 +4,33 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial_scale=1" />
-        <title>{{ "OppVest" }}</title>
+        <title>{{ title or "OppVest" }}</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     </head>
 
-    <body>
-        <header>
-                <h1 class="text-center text-4xl bg-gray-200 p-4 font-medium font-sans">
-                    OppVest
-                </h1>
+    <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+        <header class="bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b">
+            <div class="mx-auto max-w-6x1 px-4 py-4 flex items-center justify-between"
+                <a href="{{ url_for('main.index') }}" class="text-xl font-semibold tracking-tight">OppVest</a>
+                <nav class="flex items-center gap-6 text-sm">
+                    <a href="#" class="text-slate-600 hover: text-slate-900">Docs</a>
+                    <a href="#" class="text-slate-600 hover: text-slate-900">Changelog</a>
+                    <a href="#" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Sign In<a>
+                </nav>
+            </div>
         </header>
 
-        <main>
+        <main class="mx-auto max-w-6x1 px-4 py-12">
             {% block content %}{% endblock %}
         </main>
+
+        <footer class="mt-16 border-t bg-white">
+            <div class="mx-auto max-w-6x1 px-4 py-6 text-sm text-slate-500">
+                 Copyright Bocan Studio, LLC. All rights reserved.
+            </div>
+        </footer>
 
         <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     </body>
 
-</html>    
+</html>
