@@ -11,7 +11,7 @@
         </section>
 
     <!-value-prop->
-    <section class="mt-25 grid gap-6 sm:grid-cols-3">
+    <section class="mt-25 grid grid-cols-1 md:grid-cols-3 gap-6">
         {% for f in value %}
             <div class="rounded-2xl border bg-white p-6 shadow-sm">
                 <h3 class="text-lg font-semibold text-center">{{ f.title }}</h3>
@@ -21,7 +21,7 @@
     </section>
 
     <!-subscribe-sign-up->
-    <section class="mt-25 grid sm:grid-cols-2 max-w-4xl mx-auto items-start gap-10"> 
+    <section class="mt-10 sm:mt-25 grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto items-start gap-10"> 
         <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
             {% for f in subscribe %}
                 <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
@@ -64,9 +64,9 @@
             <div class="mt-15 text-center">
                 <h2 class="text-2xl font-semibold">{{ f.title }}</h2>
                 <p class="mt-2 text-slate-600 text-xl">{{ f.differ }}</p>
-                <div class="mt-2 flex items-start gap-12">
-                    <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.alt }}" class="w-30 h-30 object-contain mb-4" loading="lazy">
-                    <ul class="mt-3 space-y-1 text-slate-600 text-lg">
+                <div class="mt-2 flex flex-col lg:flex-row items-center lg:items-start gap-12">
+                    <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.alt }}" class="w-30 h-30 object-contain sm:mb-4" loading="lazy">
+                    <ul class="sm:mt-3 space-y-1 text-slate-600 text-lg">
                         {% for item in f.points %}
                         <li class="flex items-start gap-2">
                             <span class="text-green-600 mt-1">&#10004</span>
@@ -89,7 +89,7 @@
     {% for f in persona %}
         <p class="mt-2 text-slate-600 max-w-4xl mx-auto text-center">{{ f.text|safe}}</p>
     {% endfor %}
-    <section class="mt-6 grid gap-4 sm:grid-cols-3 max-w-6xl text-center mx-auto">
+    <section class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl text-center mx-auto">
         {% for f in customer %}
             <div class="flex flex-col items-center bg-white p-6 shadow-sm">
                 <h2 class="text-xl font-semibold">{{ f.title }}</h2>
@@ -121,7 +121,7 @@
     <h2 class="mt-25 text-4xl font-bold text-center">
         Pricing
     </h2>
-    <section class="mt-6 grid gap-6 sm:grid-cols-3 max-w-5xl text-center mx-auto">
+    <section class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl text-center mx-auto">
         {% for f in pricing %}
             {% if f.title == "Founding Member" %}
                 <div class="rounded-2xl border bg-white p-6 shadow-sm">
@@ -157,30 +157,30 @@
     <h2 class="mt-30 text-4xl font-bold text-center" id="status">
         Development Status
     </h2>
-    <section class="mt-6 grid gap-6 sm:grid-cols-2 max-w-5xl mx-auto">
+    <section class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:grid-cols-2 max-w-5xl mx-auto">
         {% for f in developer %}
             <div class="bg-white p-6 shadow-sm">
                 <h2 class="text-2xl font-semibold text-center mb-4">{{ f.title }}</h2>
                 <p class"mt-4 text-slate-600 text-justify">{{ f.text }}</p>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-6 text-center">
-              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+            <div class="grid grid-cols-3 gap-6 text-center">
+              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
                   <p class="text-3xl font-bold text-green-700">{{ f.signups }}</p>
-                <p class="text-slate-500 text-sm">Sign Ups</p>
+                <p class="text-slate-500 text-sm text-center">Sign Ups</p>
               </div>
-              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
                   <p class="text-3xl font-bold text-blue-700">{{ f.subscriptions }}</p>
-                <p class="text-slate-500 text-sm">Subscriptions</p>
+                <p class="text-slate-500 text-sm text-center">Subscriptions</p>
               </div>
-              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
                   <p class="text-3xl font-bold text-indigo-700">{{ f.feedback }}</p>
-                <p class="text-slate-500 text-sm">Feedback</p>
+                <p class="text-slate-500 text-sm text-center">Feedback</p>
               </div>
-              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-2 sm:col-span-1">
+              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
                 <p class="text-lg font-semibold text-slate-700">Last Commit:</p>
                 <p class="text-slate-500 text-sm">{{ f.commit }}</p>
               </div>
-              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-2 sm:col-span-2">
+              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
                 <p class="text-lg font-semibold text-slate-700">Feature In Progress:</p>
                 <p class="text-slate-500 text-sm">{{ f.feature}}</p>
               </div>

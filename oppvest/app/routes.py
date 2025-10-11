@@ -49,13 +49,15 @@ def index():
         pricing=[
             {"title": "Free Tier",
              "price": "Price Coming Soon",
-             "desc": "This application is currently in development. Details about the Free Tier features will be published soon.<br><br>Subscribe to receive updates!"},
+             "desc": "This application is currently in development. Details about the Free Tier features will be published soon.<br><br><br>Subscribe to receive updates!"},
             {"title": "Founding Member",
              "price": "$20",
              "desc": "Support the developers during the build. Gain early access to all demos and Pro Tier for one year upon release.<br><br>Sign up now!"},
             {"title": "Pro Tier",
              "price": "Price Coming Soon",
-             "desc": "This application is currently in development. Details about the Pro Tier features will be published soon.<br><br>Subscribe to receive updates!"}
+             "desc": "This application is currently in development. Details about the Pro Tier features will be published soon.<br><br><br>Subscribe to receive updates!"}
+
+            # TODO: fix use of <br> in routes to keep button layout on rendered page even horizontally between the three price points.
         ],
 
         about=[
@@ -90,6 +92,8 @@ def index():
                  "View your wealth plan calendar to visualize your journey and view your estimated net worth throughout.",
                  "Plan for career or salary changes, real estate purchases, and stock market investing to complete your wealth plan."
              ]},
+
+            # TODO: add .avis version of img, use brand designed imgs
         ],
 
         persona=[
@@ -122,7 +126,7 @@ def index():
              "signups": "0",
              "subscriptions": "0",
              "feedback": "0",
-             "commit": "October 1, 2025",
+             "commit": "11 Oct 2025",
              "feature": "Landing Page: Integrate Mailchimp for Subscriptions"}
         ]
     )
