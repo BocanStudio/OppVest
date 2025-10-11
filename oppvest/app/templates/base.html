@@ -4,29 +4,92 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial_scale=1" />
+        <meta name="description" content="{{ meta or 'OppVest is a financial planning dashboard combining real estate, job, and stock maret data in one place.' }}"/>
         <title>{{ title or "OppVest" }}</title>
+        <link rel="icon" type="img/x-icon" href="{{ url_for('static', filename='img/logo.png') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     </head>
 
-    <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-        <header class="bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b">
-            <div class="mx-auto max-w-6x1 px-4 py-4 flex items-center justify-between"
-                <a href="{{ url_for('main.index') }}" class="text-xl font-semibold tracking-tight">OppVest</a>
-                <nav class="flex items-center gap-6 text-sm">
-                    <a href="#" class="text-slate-600 hover: text-slate-900">Docs</a>
-                    <a href="#" class="text-slate-600 hover: text-slate-900">Changelog</a>
-                    <a href="#" class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-100">Sign In<a>
+    <body class="flex flex-col min-h-screen bg-slate-70 text-slate-800 antialiased">
+        <header class="sticky top-0 z-50 bg-gray-800 backdrop-blur supports-[backdrop-filter]:bg-gray-300 border-b">
+            <div class="mx-auto max-w-6x1 px-4 py-2 flex items-center justify-between">
+                <a href="{{ url_for('main.index') }}" class="flex text-3xl font-semibold tracking-tight">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="h-12 w-12 mr-2">
+                    <span class="align-middle translate-y-1">OppVest</span>
+                </a>
+                <nav class="flex items-center space-x-6 text-lg font-semibold ml-auto">
+                    <a href="#about" 
+                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        About
+                    </a>
+                    <a href="#customer" 
+                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        Customers
+                    </a>
+                    <a href="#pricing" 
+                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        Pricing
+                    </a>
+                    <a href="#" in-progress 
+                        class="inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white hover:bg-[#052e16]">
+                        Submit Feedback
+                    </a>
+                    <a href="#" in-progress 
+                        class="inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white hover:bg-[#052e16]">
+                        Subscribe
+                    </a>
+                    <a href="#" in-progress 
+                        class="inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white hover:bg-[#052e16]">
+                        Sign Up
+                    </a>
                 </nav>
             </div>
         </header>
-
+        
         <main class="mx-auto max-w-6x1 px-4 py-12">
             {% block content %}{% endblock %}
         </main>
 
-        <footer class="mt-16 border-t bg-white">
-            <div class="mx-auto max-w-6x1 px-4 py-6 text-sm text-slate-500">
-                 Copyright Bocan Studio, LLC. All rights reserved.
+    <div id="soonModal" class="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity">
+        <div class="w-[90vw] max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div class="flex items-start gap-3">
+                <div class="grid h-10 w-10 place-items-center rounded-full bg-green-600/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a10 10 0 1 0 10 10A10.012 10.012 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z"/>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold">Coming soon</h3>
+                    <p class="mt-1 text-sm text-slate-600">This feature is currently in development. Check back soon!</p>
+                </div>
+                <button data-close class="ml-2 rounded-md p-2 text-slate-500 hover:text-slate-700">&times;</button>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button data-close class="rounded-lg px-3 py-1.5 text-slate-700 hover:bg-slate-100">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('soonModal');
+        const open  = () => modal.classList.remove('opacity-0','pointer-events-none');
+        const close = () => modal.classList.add('opacity-0','pointer-events-none');
+
+        document.querySelectorAll('[in-progress]').forEach(el =>
+            el.addEventListener('click', e => { e.preventDefault(); open(); })
+        );
+
+        modal.addEventListener('click', e => {
+            if (e.target === modal || e.target.hasAttribute('data-close')) close();
+        });
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    </script>
+
+        <footer class="w-full text-center mt-auto bg-white">
+            <div class="mx-auto w-1/2 border-t border-gray-300"></div>
+            <div class="mx-auto max-w-6x1  px-4 py-6 text-sm text-slate-500">
+                 Copyright 2025 Bocan Studio, LLC. All rights reserved.
             </div>
         </footer>
 

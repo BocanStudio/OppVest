@@ -1,37 +1,191 @@
 {% extends "base.html" %}
 
 {% block content %}
-    
+   
+    <!-hook->
     <section class="text-center">
-        <h1 class="text-4xl font-bold tracking-tight">
-            Spot opportunities early. Act with confidence.
-        </h1>
-        <p class="mt-3 text-lg text-slate-600">
-            OppVest surfaces high-level market insights so you can move fast.
-        </p>
-        <div class="mt-6 flex items-center justify-center gap-3">
-            <a href="#" class="inline-flex items-center rounded-xl bg-blue-600 px-5 py-3 text-white font-medium hover:bg-blue-700">
-                Get early access
-            </a>
-            <a href="#" class="inline-flex items-center rounded-xl border border-slate-300 px-5 py-3 hover:bg-white">
-                Learn more
-            </a>
-        </div>
-    </section>
+        {% for f in hook %}
+            <h1 class="text-4xl font-bold tracking-tight">{{ f.title }}</h1>
+            <p class="mt-3 text-lg text-slate-600">{{ f.desc }}</p>
+        {% endfor %}
+        </section>
 
-    <section class="mt-12 grid gap-6 sm:grid-cols-3">
-        {% for f in features %}
+    <!-value-prop->
+    <section class="mt-25 grid gap-6 sm:grid-cols-3">
+        {% for f in value %}
             <div class="rounded-2xl border bg-white p-6 shadow-sm">
-                <h3 class="text-lg font-semibold">{{ f.title }}</h3>
-                <p class="mt-2 text-slate-600">{{ f.desc }}</p>
+                <h3 class="text-lg font-semibold text-center">{{ f.title }}</h3>
+                <p class="mt-2 text-slate-600 text-justify">{{ f.desc }}</p>
             </div>
         {% endfor %}
     </section>
 
-    <section class="mt-14 text-center">
-        <p class="text-slate-600">No spam. Cancel anytime.</p>
-        <a href="#" class="mt-3 inline-flex items-center rounded-xl bg-slate-900 px-5 py-3 text-white font-medium hover:bg-black">
-            Join the waitlist
-        </a>
+    <!-subscribe-sign-up->
+    <section class="mt-25 grid sm:grid-cols-2 max-w-4xl mx-auto items-start gap-10"> 
+        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+            {% for f in subscribe %}
+                <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
+                <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
+                <a href="#" in-progress 
+                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                    {{ f.button }}
+                </a>
+            {% endfor %}
+        </div>
+        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+            {% for f in sign_up %}
+            <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
+                <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
+                <a href="#" in-progress 
+                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                    {{ f.button }}
+                </a>
+            {% endfor %}
+        </div>
     </section>
+
+    <!-about->
+    <section class="mt-30" id="about">
+    </section>
+
+    <h2 class="mt-55 text-4xl font-bold text-center">
+        About OppVest
+    </h2>
+    <section class="mt-6 max-w-6xl mx-auto shadow-md bg-white p-6" id="about">
+        <div class="mt-2 flex flex-col items-center text-center text-lg">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="h-36 w-36 mr-2" loading="lazy">
+            {% for f in about %} 
+                <p class="mt-8">{{ f.text|safe }}</p>
+            {% endfor %}
+        </div>
+        
+        <!-features->
+        {% for f in features %}
+            <div class="mt-15 text-center">
+                <h2 class="text-2xl font-semibold">{{ f.title }}</h2>
+                <p class="mt-2 text-slate-600 text-xl">{{ f.differ }}</p>
+                <div class="mt-2 flex items-start gap-12">
+                    <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.alt }}" class="w-30 h-30 object-contain mb-4" loading="lazy">
+                    <ul class="mt-3 space-y-1 text-slate-600 text-lg">
+                        {% for item in f.points %}
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-600 mt-1">&#10004</span>
+                            <span>{{ item }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+        
+    <!-customer->
+    <section class="mt-30" id="customer">
+    </section>
+
+    <h2 class="mt-55 text-4xl font-bold text-center">
+        Customer Personas
+    </h2>
+    {% for f in persona %}
+        <p class="mt-2 text-slate-600 max-w-4xl mx-auto text-center">{{ f.text|safe}}</p>
+    {% endfor %}
+    <section class="mt-6 grid gap-4 sm:grid-cols-3 max-w-6xl text-center mx-auto">
+        {% for f in customer %}
+            <div class="flex flex-col items-center bg-white p-6 shadow-sm">
+                <h2 class="text-xl font-semibold">{{ f.title }}</h2>
+                <h2 class="mt-2 text-xl font-semibold">{{ f.name }}</h2>
+                <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.title }}" class="h-45 object-contain mb-4" loading="lazy">
+                <p class="mt-2 text-slate-600 text-justify">{{ f.desc|safe }}</p>
+            </div>
+        {% endfor %}
+    </section>
+    
+    <!-feature-request->
+    <section class="mt-30 grid max-w-xl mx-auto">
+        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+            {% for f in submit %} 
+                <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
+                <p class="mt-2 text-slate-600 text-center">{{ f.desc }}<p>
+                <a href="#" in-progress 
+                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                    {{ f.button }}
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-pricing-> 
+    <section class=mt-30" id="pricing">
+    </section>
+
+    <h2 class="mt-25 text-4xl font-bold text-center">
+        Pricing
+    </h2>
+    <section class="mt-6 grid gap-6 sm:grid-cols-3 max-w-5xl text-center mx-auto">
+        {% for f in pricing %}
+            {% if f.title == "Founding Member" %}
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold">{{ f.title }}</h3>
+                    <h2 class="text-xl font-semibold">{{ f.price }}</h2>
+                    <p class="mt-2 text-slate-600">{{ f.desc|safe }}</p>
+               
+                    {% for g in sign_up %}
+                    <a href="#" in-progress 
+                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                        {{ g.button }}
+                    </a>
+                    {% endfor %}
+            {% else %}
+                <div class="rounded-2xl border bg-gray-300 p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold">{{ f.title }}</h3>
+                    <h2 class="text-xl font-semibold">{{ f.price }}</h2>
+                    <p class="mt-2 text-slate-700">{{ f.desc|safe }}</p>
+   
+                    {% for g in subscribe %}
+                    <a href="#" in-progress 
+                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                        {{ g.button }}
+                    </a>
+                    {% endfor %}
+                {% endif %}
+
+            </div>
+        {% endfor %}
+    </section>
+
+    <!-status->
+    <h2 class="mt-30 text-4xl font-bold text-center" id="status">
+        Development Status
+    </h2>
+    <section class="mt-6 grid gap-6 sm:grid-cols-2 max-w-5xl mx-auto">
+        {% for f in developer %}
+            <div class="bg-white p-6 shadow-sm">
+                <h2 class="text-2xl font-semibold text-center mb-4">{{ f.title }}</h2>
+                <p class"mt-4 text-slate-600 text-justify">{{ f.text }}</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-6 text-center">
+              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+                  <p class="text-3xl font-bold text-green-700">{{ f.signups }}</p>
+                <p class="text-slate-500 text-sm">Sign Ups</p>
+              </div>
+              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+                  <p class="text-3xl font-bold text-blue-700">{{ f.subscriptions }}</p>
+                <p class="text-slate-500 text-sm">Subscriptions</p>
+              </div>
+              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+                  <p class="text-3xl font-bold text-indigo-700">{{ f.feedback }}</p>
+                <p class="text-slate-500 text-sm">Feedback</p>
+              </div>
+              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-2 sm:col-span-1">
+                <p class="text-lg font-semibold text-slate-700">Last Commit:</p>
+                <p class="text-slate-500 text-sm">{{ f.commit }}</p>
+              </div>
+              <div class="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-2 sm:col-span-2">
+                <p class="text-lg font-semibold text-slate-700">Feature In Progress:</p>
+                <p class="text-slate-500 text-sm">{{ f.feature}}</p>
+              </div>
+            </div>
+        {% endfor %}
+    </section>
+
 {% endblock %}
