@@ -2,7 +2,7 @@
 
 {% block content %}
    
-    <!-hook->
+    <!-- hook -->
     <section class="text-center">
         {% for f in hook %}
             <h1 class="text-4xl font-bold tracking-tight">{{ f.title }}</h1>
@@ -10,29 +10,20 @@
         {% endfor %}
         </section>
 
-    <!-value-prop->
-    <section class="mt-25 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- value-prop -->
+    <section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
         {% for f in value %}
             <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.title }}" class="h-20 object-contain mx-auto mb-4" loading="lazy">
                 <h3 class="text-lg font-semibold text-center">{{ f.title }}</h3>
                 <p class="mt-2 text-slate-600 text-justify">{{ f.desc }}</p>
             </div>
         {% endfor %}
     </section>
 
-    <!-subscribe-sign-up->
-    <section class="mt-10 sm:mt-25 grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto items-start gap-10"> 
-        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
-            {% for f in subscribe %}
-                <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
-                <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
-                <a href="#" in-progress 
-                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
-                    {{ f.button }}
-                </a>
-            {% endfor %}
-        </div>
-        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+    <!-- call-to-action-sign-up -->
+    <section class="mt-10 sm:mt-12 max-w-xl mx-auto gap-10"> 
+            <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
             {% for f in sign_up %}
             <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
                 <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
@@ -44,11 +35,8 @@
         </div>
     </section>
 
-    <!-about->
-    <section class="mt-30" id="about">
-    </section>
-
-    <h2 class="mt-55 text-4xl font-bold text-center">
+    <!-- about -->
+    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="about">
         About OppVest
     </h2>
     <section class="mt-6 max-w-6xl mx-auto shadow-md bg-white p-6" id="about">
@@ -59,7 +47,7 @@
             {% endfor %}
         </div>
         
-        <!-features->
+        <!-- features -->
         {% for f in features %}
             <div class="mt-15 text-center">
                 <h2 class="text-2xl font-semibold">{{ f.title }}</h2>
@@ -79,11 +67,8 @@
         {% endfor %}
     </section>
         
-    <!-customer->
-    <section class="mt-30" id="customer">
-    </section>
-
-    <h2 class="mt-55 text-4xl font-bold text-center">
+    <!-- customer -->
+    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="customer">
         Customer Personas
     </h2>
     {% for f in persona %}
@@ -100,34 +85,103 @@
         {% endfor %}
     </section>
     
-    <!-feature-request->
-    <section class="mt-30 grid max-w-xl mx-auto">
-        <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+    <!-- call-to-action--subscribe-and-submit-feature-request -->
+    <section class="scroll-mt-[6rem] mt-10 sm:mt-24 grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-10 items-stretch" id="cta_sub"> 
+        <div class="flex flex-col h-full items-center rounded-2xl border shadow-sm p-6">
+            {% for f in subscribe %}
+                <div class="text-center w-full min-h-[10rem] flex flex-col items-center justify-start">
+                    <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
+                    <p class="mt-2 text-slate-600">{{ f.desc|safe }}</p>
+                </div>
+                
+                <form id="subscribe-form" 
+                      class="mt-6 flex flex-col items-center gap-3 w-full flex-grow"
+                      onsubmit="return false;"
+                      aria-label="Subscribe to OppVest updates">
+                    <div class="relative w-full sm:w-auto">
+                        <label for="email" class="sr-only">Email</label>
+                        <input type="email" name="email" id="email"
+                              required
+                              autocomplete="email"
+                              placeholder="you@example.com"
+                              class="w-full sm:w-80 rounded-xl border border-slate-300 px-4 py-3"
+                              />
+                        <!-- honeypot field (hidden from humans; caught by bots) -->
+                        <input type="text" name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                    </div>
+                </form>
+
+                <div class="mt-auto pt-4 h-[3rem] flex items-end">
+                    <button id="subscribe-button"
+                            type="submit"
+                            form="subscribe-form"
+                            class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
+                            aria-label="Submit email to subscribe">
+                        {{ f.button }}
+                    </button>
+                </div>
+
+                <p id="subscribe-success" 
+                    class="mt-3 min-h-[3rem] invisible text-green-600 text-center"
+                    aria-live="polite">
+                    Please check your email to confirm your subscription.
+                </p>
+                <p id="subscribe-error" 
+                   class="mt-3 min-h-[3rem] invisible text-red-600 text-center"
+                   aria-live="polite">
+                </p>
+            {% endfor %}
+        </div>
+
+        <div class="flex flex-col h-full items-center rounded-2xl border shadow-sm p-6">
             {% for f in submit %} 
-                <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
-                <p class="mt-2 text-slate-600 text-center">{{ f.desc }}<p>
-                <a href="#" in-progress 
-                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
-                    {{ f.button }}
-                </a>
+                <div class="text-center w-full min-h-[10rem] flex flex-col items-center justify-start">
+                    <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
+                    <p class="mt-2 text-slate-600">{{ f.desc }}</p>
+                </div>
+
+                <form id="submit-form"
+                      class="mt-6 flex flex-col items-center gap-3 w-full flex-grow"
+                      onsubmit="return false;"
+                      aria-label="Submit feedback to OppVest Developer">
+                    <div class="relative w-full sm:w-auto">
+                    </div>
+                </form>
+
+                <div class="mt-auto pt-4 h-[3rem] flex items-end">
+                    <button id="submit-button" in-progress
+                            type="button"
+                            class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
+                            aria-label="Submit feedback or feature request">
+                        {{ f.button }}
+                    </button>
+                </div>
+                
+                <p id="submit-success" 
+                    class="mt-3 min-h-[3rem] invisible text-green-600 text-center"
+                    aria-live="polite">
+                    Your feedback has been submitted, thanks.                  
+                </p>
+                <p id="submit-error" 
+                   class="mt-3 min-h-[3rem] invisible text-red-600 text-center"
+                   aria-live="polite">
+                </p>
             {% endfor %}
         </div>
     </section>
 
     <!-pricing-> 
-    <section class=mt-30" id="pricing">
-    </section>
-
-    <h2 class="mt-25 text-4xl font-bold text-center">
-        Pricing
+    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="pricing">
+        Pricing Model
     </h2>
-    <section class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-5xl text-center mx-auto">
+    <section class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto text-center">
         {% for f in pricing %}
             {% if f.title == "Founding Member" %}
                 <div class="rounded-2xl border bg-white p-6 shadow-sm">
                     <h3 class="text-lg font-semibold">{{ f.title }}</h3>
                     <h2 class="text-xl font-semibold">{{ f.price }}</h2>
-                    <p class="mt-2 text-slate-600">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 min-h-[9rem]">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 min-h-[3rem]">{{ f.call }}</p>
                
                     {% for g in sign_up %}
                     <a href="#" in-progress 
@@ -139,10 +193,11 @@
                 <div class="rounded-2xl border bg-gray-300 p-6 shadow-sm">
                     <h3 class="text-lg font-semibold">{{ f.title }}</h3>
                     <h2 class="text-xl font-semibold">{{ f.price }}</h2>
-                    <p class="mt-2 text-slate-700">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-700 min-h-[9rem]">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 min-h-[3rem]">{{ f.call }}</p>
    
                     {% for g in subscribe %}
-                    <a href="#" in-progress 
+                    <a href="#cta_sub" 
                         class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
                         {{ g.button }}
                     </a>
@@ -154,14 +209,15 @@
     </section>
 
     <!-status->
-    <h2 class="mt-30 text-4xl font-bold text-center" id="status">
+    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="status">
         Development Status
     </h2>
-    <section class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:grid-cols-2 max-w-5xl mx-auto">
+    <section class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto">
         {% for f in developer %}
             <div class="bg-white p-6 shadow-sm">
                 <h2 class="text-2xl font-semibold text-center mb-4">{{ f.title }}</h2>
-                <p class"mt-4 text-slate-600 text-justify">{{ f.text }}</p>
+                <p class="mt-4 text-slate-600 text-justify">{{ f.text }}</p>
+                <p class="mt-4 text-slate-600 px-30">{{ f.signature }}</p>
             </div>
             <div class="grid grid-cols-3 gap-6 text-center">
               <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">

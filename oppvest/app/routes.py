@@ -1,132 +1,196 @@
-from flask import Blueprint, render_template
+import os
+import hashlib
+import json
+import requests
+
+from flask import Blueprint, render_template, request, jsonify
+from .content.landing import landing_content
 
 bp = Blueprint("main", __name__)
+
+API_KEY = os.getenv("MAILCHIMP_API_KEY")
+DC = os.getenv("MAILCHIMP_SERVER_PREFIX")
+LIST_ID = os.getenv("MAILCHIMP_LIST_ID")
+AUTH = ("anystring", API_KEY) if API_KEY else None
+BASE = f"https://{DC}.api.mailchimp.com/3.0" if DC else None
+
+
+def _hash(email: str) -> str:
+    import hashlib
+    return hashlib.md5(email.strip().lower().encode("utf-8")).hexdigest()
+
+
+def mc_upsert_pending(email: str, tags=None):
+    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
+    payload = {"email_address": email, "status_if_new": "pending"}
+    if tags:
+        payload["tags"] = tags
+    r = requests.put(url, auth=AUTH, headers={
+                     "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
+    return r.status_code, (r.json() if r.content else {})
+
+
+def mc_get_member(email: str):
+    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
+    r = requests.get(url, auth=AUTH, timeout=10)
+    return r.status_code, (r.json() if r.content else {})
+
+
+def mc_resend_confirmation(email: str):
+    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}/actions/resend-confirmation"
+    r = requests.post(url, auth=AUTH, timeout=10)
+    return r.status_code, (r.json() if r.content else {})
+
+
+def mc_patch_status(email: str, status: str):
+    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
+    payload = {"status": status}
+    r = requests.patch(url, auth=AUTH, headers={
+                       "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
+    return r.status_code, (r.json() if r.content else {})
 
 
 @bp.get("/")
 def index():
-    return render_template(
-        "index.html",
-        title="OppVest | Opportunity awaits. Invest Intentionally.",
-        meta="OppVest helps you discover opportunities across jobs, real estate, and stocks - all in one dashboard with simple calculators and planning tools.",
+    return render_template("index.html", **landing_content)
 
-        subscribe=[
-            {"title": "Subscribe",
-             "button": "Subscribe",
-             "desc": "Receive updates on development progress and release details. No spam. Unsubscribe anytime, hassle free."
-             }
-        ],
 
-        sign_up=[
-            {"title": "Sign Up",
-             "button": "Sign Up",
-             "desc": "Get early access to demos and new releases, absolutely free.<br><br>"
-             }
-        ],
+@bp.post("/subscribe")
+def subscribe():
 
-        submit=[
-            {"title": "Submit Feedback",
-             "button": "Submit Feedback",
-             "desc": "Have a suggestion or feature request? Do you have another use case for how OppVest can help you reach your financial goals? Let us know what you think!"
-             }
-        ],
+    # debug
+    print("CONTENT-TYPE:", request.content_type)
+    print("FORM:", dict(request.form))
 
-        hook=[
-            {"title": "Opportunity awaits. Invest intentionally.",
-             "desc": "OppVest helps you discover opportunities across jobs, real estate, and stocks - all in one dashboard with simple calculators and planning tools."
-             }
-        ],
+    data = request.get_json(silent=True) or {}
 
-        value=[
-            {"title": "Analyze Real-Time Data",
-             "desc": "Find opportunity through data on historical and current trends in the job, real estate, and stock markets, all in one place."},
-            {"title": "Calculate Returns and Payoffs",
-             "desc": "Use simple, intuitive calculators to assess different options and scenarios for your future goals."},
-            {"title": "Plan Your Next Investment",
-             "desc": "Bring data and calculations together to develop your wealth building plan."}
-        ],
-
-        pricing=[
-            {"title": "Free Tier",
-             "price": "Price Coming Soon",
-             "desc": "This application is currently in development. Details about the Free Tier features will be published soon.<br><br><br>Subscribe to receive updates!"},
-            {"title": "Founding Member",
-             "price": "$20",
-             "desc": "Support the developers during the build. Gain early access to all demos and Pro Tier for one year upon release.<br><br>Sign up now!"},
-            {"title": "Pro Tier",
-             "price": "Price Coming Soon",
-             "desc": "This application is currently in development. Details about the Pro Tier features will be published soon.<br><br><br>Subscribe to receive updates!"}
-
-            # TODO: fix use of <br> in routes to keep button layout on rendered page even horizontally between the three price points.
-        ],
-
-        about=[
-            {"text": "OppVest is a solo-built app designed to help you invest your <strong>time and money</strong> where they compound most. Instead of juggling tools, OppVest puts job, real estate, and stock data in one place, then pairs it with calculators and calendars to build your wealth plan so you can act with confidence."}
-        ],
-
-        features=[
-            {"title": "All-in-One Market Analytics Dashboard",
-             "differ": "View real-time data from the job market, real estate market, and stock market in one place. No need to swap between different websites and apps.",
-             "image": "img/feature-1-market.png",
-             "alt": "Dashboard with a combined view of stock, job, and real estate market data.",
-             "points": [
-                 "Job Market, Real Estate Market, and Stock Market information all in one intuitive dashboard.",
-                 "Relevant news updates which affect the markets and your wealth building plan.",
-                 "Build custom, aesthetic reports with the data you want. View in app or export to CSV or PDF.",
-             ]},
-            {"title": "Intuitive Financial Calculators",
-             "differ": "Understand your financial options and the potential for returns and losses.",
-             "image": "img/feature-2-calculator.jpg",
-             "alt": "Calculators providing simple and advanced features to determine your best options.",
-             "points": [
-                 "Make simple calculations to understand details of financial loans and returns on investments.",
-                 "Make advanced calculations using Monte Carlo simulations to evaluate What If? scenarios.",
-                 "Compare options and view your calculations on a calendar to visualize your journey."
-             ]},
-            {"title": "Data-Driven, Integrated Wealth Planning Tool",
-             "differ": "Plan your complete wealth building journey with opportunities in all three markets.",
-             "image": "img/feature-3-plan.jpg",
-             "alt": "Wealth Plan Creator tailored to you and your opportunities.",
-             "points": [
-                 "Integrate real-time data and financial calculations to build your wealth plan.",
-                 "View your wealth plan calendar to visualize your journey and view your estimated net worth throughout.",
-                 "Plan for career or salary changes, real estate purchases, and stock market investing to complete your wealth plan."
-             ]},
-
-            # TODO: add .avis version of img, use brand designed imgs
-        ],
-
-        persona=[
-            {"text": "Wondering how OppVest can help you achieve your goals? Check out these customer personas to learn about potential pain points and the solution that OppVest can provide for you."
-             }
-        ],
-
-        customer=[
-            {"title": "Cross-Country Career Change",
-             "name": "Meet Jordan",
-             "image": "img/customer-1-jordan.avif",
-             "desc": "Jordan is a marketing professional living in Chicago whose spouse recently accepted a position in Denver. The move means Jordan needs to find a new job, a new home, and a clear picture of what life will cost in an entirely different city. Instead of juggling multiple websites for job listings, real estate, and cost-of-living data, Jordan uses OppVest.<br><br>With OppVest, Jordan filters job data by city and neighboring suburbs to compare salaries across industries and experience levels. Side-by-side, Jordan browses local real estate listings filtered by price, number of bedrooms, and neighborhood amenities. A built-in cost-of-living comparison helps Jordan see how far each potential salary will actually go in the Denver area. <strong>In one clean dashboard, Jordan can weigh multiple job opportunities, potential homes, and budget projections—making relocation planning simple, informed, and realistic.</strong>"
-             },
-            {"title": "Pay off Debt or Invest",
-             "name": "Meet Priya",
-             "image": "img/customer-2-priya.avif",
-             "desc": "Priya recently started a new job in Austin with a competitive salary and 401(k) benefits. She’s also managing student loans, an auto loan, and a mortgage. Like many professionals in their 30s, Priya wants to make her money work harder—but isn’t sure whether to focus on debt repayment or investing first.<br><br>OppVest helps Priya answer that question with clarity. Using simple, interactive calculators, she compares side-by-side projections of paying down loans versus investing at historical market returns. Visual charts display how each choice affects her net worth over time, factoring in real interest rates and compounding growth. <strong>OppVest turns financial “what-ifs” into clear, data-driven strategies—so Priya can make confident, informed decisions about her future.</strong>"
-             },
-            {"title": "Diversify Income with Real Estate",
-             "name": "Meet Marcus",
-             "image": "img/customer-3-marcus.avif",
-             "desc": "Marcus has built a solid portfolio of index funds and wants to diversify by adding a rental property. He’s torn between taking out a mortgage now or investing for a few more years to buy in cash.<br><br>OppVest helps Marcus model both paths. By comparing projected investment growth with mortgage interest costs, Marcus can visualize the timeline and long-term trade-offs of each strategy. A savings calendar shows how long it will take to reach his goal through market investing, while property and rental data from real listings reveal potential income based on local rates for similar homes. <strong>OppVest even estimates how much Marcus should save by analyzing current home prices and forecasting future values using historical market trends—all in one dashboard designed to turn complex decisions into actionable plans.</strong>"
-             }
-        ],
-
-        developer=[
-            {"title": "About the Developer",
-             "text": "Hi — I’m the solo developer behind OppVest. Like a lot of people, I wanted a clear way to see how my career, home, and investments connect over time. Every tool I found was either too narrow or too complex, so I started building one myself. OppVest is my way of combining real data with simple planning tools to help people make confident financial moves without getting lost in spreadsheets.",
-
-             "signups": "0",
-             "subscriptions": "0",
-             "feedback": "0",
-             "commit": "11 Oct 2025",
-             "feature": "Landing Page: Integrate Mailchimp for Subscriptions"}
-        ]
+    email = (
+        request.form.get("email")
+        or request.form.get("EMAIL")
+        or data.get("email")
+        or ""
     )
+    email = email.strip().lower()
+
+    # debug
+    print("EXTRACTED EMAIL:", email)
+
+    if not email:
+        return jsonify({"ok": False, "error": "missing_email"}), 400
+
+    if not (API_KEY and DC and LIST_ID):
+        return jsonify({"ok": False, "error": "server_misconfigured"}), 500
+
+    # debug
+    print(
+        f"[SUBSCRIBE] email={email} dc={DC} list={LIST_ID} key*={str(API_KEY)[-6:]}")
+
+    # try idempotent upsert to 'pending'
+    status, body = mc_upsert_pending(email, tags=["OppVest-Landing"])
+
+    # debug
+    print("[MC upsert]", status, body if status >= 400 else "{ok}")
+
+    if 200 <= status < 300:
+
+        mc_state = (body or {}).get("status")
+
+        # debug
+        print("[MC state after upsert]", mc_state)
+
+        if mc_state == "pending":
+            return jsonify({"ok": True, "info": "pending_or_updated"}), 200
+
+        if mc_state == "subscribed":
+            return jsonify({"ok": True, "info": "already_subscribed"}), 200
+
+        if mc_state == "unsubscribed":
+
+            # change state to pending to restart opt-in
+            ps, pb = mc_patch_status(email, "pending")
+
+            # debug
+            print("[MC patch->pending]", ps, pb)
+
+            if 200 <= ps < 300:
+                return jsonify({"ok": True, "info": "reinvited"}), 200
+            return jsonify({"ok": False, "error": "retry_failed", "detail": pb}), 400
+
+        if mc_state in ("cleaned", "archived"):
+            return jsonify({"ok": False, "error": f"member_{mc_state}", "detail": "Cannot send confirmation to this address."}), 400
+
+        # if body does not include status, GET status
+        m_status, member = mc_get_member(email)
+        mc_state = (member or {}).get("status")
+
+        # debug
+        print("[MC get after 2xx]", m_status, {"status": mc_state})
+
+        if mc_state == "pending":
+            return jsonify({"ok": True, "info": "pending_or_updated"}), 200
+
+        if mc_state == "subscribed":
+            return jsonify({"ok":
+                            True, "info": "already_subscribed"}), 200
+
+        if mc_state == "unsubscribed":
+            ps, pb = mc_patch_status(email, "pending")
+
+            # debug
+            print("[MC patch->pending]", ps, pb)
+
+            if 200 <= ps < 300:
+                return jsonify({"ok": True, "info": "reinvited"}), 200
+            return jsonify({"ok": False, "error": "retry_failed", "detail": pb}), 400
+        if mc_state in ("cleaned", "archived"):
+            return jsonify({"ok": False, "error": f"member_{mc_state}", "detail": "Cannot send confirmation to this addresss."}), 400
+
+        return jsonify({"ok": True, "info": "pending_or_updated"}), 200
+
+    # handle "member exists" by branching on current state
+    title = (body or {}).get("title", "")
+    detail = (body or {}).get("detail", "")
+
+    if title == "Member Exists":
+        m_status, member = mc_get_member(email)
+        state = (member or {}).get("status")
+
+        # debug
+        print("[MC get]", m_status, {"status": state})
+
+        if state == "pending":
+
+            # resend confirmation email (may be throttled)
+            rs, rb = mc_resend_confirmation(email)
+
+            # debug
+            print("[MC resend]", rs, rb if rs >= 400 else "{ok}")
+            if 200 <= rs < 300:
+                return jsonify({"ok": True, "info": "resent"}), 200
+
+            # if throttled, still treat as okay and send helpful message
+            return jsonify({"ok": True, "info": "already_pending"}), 200
+
+        if state == "subscribed":
+            return jsonify({"ok": True, "info": "already_subscribed"}), 200
+
+        if state == "unsubscribed":
+
+            # change state to pending to restart opt-in
+            ps, pb = mc_patch_status(email, "pending")
+
+            # debug
+            print("[MC patch->pending]", ps, pb if ps >= 400 else "{ok}")
+
+            if 200 <= ps < 300:
+                return jsonify({"ok": True, "info": "reinvented"}), 200
+            return jsonify({"ok": False, "error": "retry_failed", "detail": pb}), 400
+
+        if state in ("cleaned", "archived"):
+            return jsonify({"ok": False, "error": f"member_{state}", "detail": "We can't send mail to this address (cleaned/archived)."}), 400
+
+        # unknown state
+        return jsonify({"ok": False, "error": "member_exists", "detail": detail}), 400
+
+    # any other error
+    return jsonify({"ok": False, "error": title or "mailchimp_error", "detail": detail}), 400
