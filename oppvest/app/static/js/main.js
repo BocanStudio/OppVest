@@ -119,3 +119,96 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// submit feedback
+document.addEventListener("DOMContentLoaded", () => {
+  const openBtn = document.getElementById("submit-button");
+  const panel = document.getElementById("feedback-panel");
+  const form = document.getElementById("submit-form");
+  const sendBtn = document.getElementById("feedback-send");
+  const ok = document.getElementById("submit-success");
+  const err = document.getElementById("submit-error");
+
+  if (!openBtn || !panel || !form) return;
+
+  function getNavHeightPx() {
+    const nav = document.getElementById("site-header");
+    if (nav) return nav.getBoundingClientRect().height;
+    return 0;
+  }
+  function scrollPanelIntoViewWithOffset() {
+    const NAV_HEIGHT = getNavHeightPx();
+
+    const card = panel.closest(".rounded-2xl.border") || panel;
+    const CUSHION = 12;
+
+    const y =
+      card.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - CUSHION;
+    window.scrollTo({ top: y, behavior: "smooth" });
+
+    const firstInput = panel.querySelector("input, textarea");
+    if (firstInput) firstInput.focus();
+  }
+
+  // expand/collapse
+  openBtn.addEventListener("click", () => {
+    const isExpanded = panel.classList.contains("grid-rows-[1fr]");
+
+    panel.classList.toggle("grid-rows-[0fr]", isExpanded);
+    panel.classList.toggle("grid-rows-[1fr]", !isExpanded);
+
+    if (!isExpanded) {
+      let done = false;
+      let fallbackTimer;
+
+      const onEnd = (e) => {
+        if (done) return;
+
+        if (e && e.target !== panel) return;
+
+        done = true;
+        panel.removeEventListener("transitionend", onEnd);
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        scrollPanelIntoViewWithOffset();
+      };
+
+      panel.addEventListener("transitionend", onEnd);
+      fallbackTimer = setTimeout(onEnd, 300);
+    }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    ok.classList.add("invisible");
+    err.classList.add("invisible");
+    err.textContent = "";
+    sendBtn.disabled = true;
+
+    try {
+      const body = new FormData(form);
+      const res = await fetch("/feedback", { method: "POST", body });
+      const ct = res.headers.get("content-type") || "";
+      const data = ct.includes("application/json")
+        ? await res.json()
+        : { ok: false, error: "non_json" };
+      console.log("Feedback response: ", data);
+
+      if (res.ok && data.ok) {
+        ok.classList.remove("invisible");
+        form.reset();
+      } else {
+        err.textContent =
+          data.detail ||
+          data.error ||
+          "Could not send feedback. Please try again.";
+        err.classList.remove("invisible");
+      }
+    } catch (e) {
+      console.error(e);
+      err.textContent = "Network error. Please try again.";
+      err.classList.remove("invisible");
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+});

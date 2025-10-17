@@ -125,7 +125,7 @@ landing_content = {
          "signups": "0",
          "subscriptions": "0",
          "feedback": "0",
-         "commit": "11 Oct 2025",
-         "feature": "Landing Page: Integrate Mailchimp for Subscriptions"}
+         "commit": "16 Oct 2025",
+         "feature": "Landing Page: Integrate API to update KPIs on Landing Page"}
     ]
 }
