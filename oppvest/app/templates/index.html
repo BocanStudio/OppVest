@@ -27,7 +27,7 @@
             {% for f in sign_up %}
             <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
                 <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
-                <a href="#" in-progress 
+                <a href="" in-progress 
                     class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
                     {{ f.button }}
                 </a>
@@ -86,70 +86,57 @@
     </section>
     
     <!-- call-to-action--subscribe-and-submit-feature-request -->
-    <section class="scroll-mt-[6rem] mt-10 sm:mt-24 grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-10 items-stretch" id="cta_sub"> 
-        <div class="flex flex-col h-full items-center rounded-2xl border shadow-sm p-6">
+    <section class="scroll-mt-[6rem] mt-10 sm:mt-24 flex flex-col max-w-4xl mx-auto gap-8" id="cta_sub"> 
+        <div class="max-w-xl mx-auto items-center rounded-2xl border shadow-sm p-6">
             {% for f in subscribe %}
-                <div class="text-center w-full min-h-[10rem] flex flex-col items-center justify-start">
+                <div class="text-center flex flex-col items-center justify-start">
                     <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
                     <p class="mt-2 text-slate-600">{{ f.desc|safe }}</p>
                 </div>
                 
                 <form id="subscribe-form" 
-                      class="mt-6 flex flex-col items-center gap-3 w-full flex-grow"
+                      class="mt-4 mx-auto flex flex-col sm:flex-row justify-center items-center gap-3"
                       onsubmit="return false;"
                       aria-label="Subscribe to OppVest updates">
-                    <div class="relative w-full sm:w-auto">
-                        <label for="email" class="sr-only">Email</label>
-                        <input type="email" name="email" id="email"
-                              required
-                              autocomplete="email"
-                              placeholder="you@example.com"
-                              class="w-full sm:w-80 rounded-xl border border-slate-300 px-4 py-3"
-                              />
-                        <!-- honeypot field (hidden from humans; caught by bots) -->
-                        <input type="text" name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-                    </div>
-                </form>
-
-                <div class="mt-auto pt-4 h-[3rem] flex items-end">
+                    <label for="email" class="sr-only">Email</label>
+                    <input type="email" name="email" id="email"
+                          required
+                          autocomplete="email"
+                          placeholder="you@example.com"
+                          class="w-full sm:w-80 rounded-xl border border-slate-300 px-4 py-1.5"
+                          />
+                    <!-- honeypot field (hidden from humans; caught by bots) -->
+                    <input type="text" name="company" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
                     <button id="subscribe-button"
                             type="submit"
                             form="subscribe-form"
-                            class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
+                            class="items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
                             aria-label="Submit email to subscribe">
                         {{ f.button }}
                     </button>
-                </div>
+                </form>
 
                 <p id="subscribe-success" 
-                    class="mt-3 min-h-[3rem] invisible text-green-600 text-center"
+                    class="mt-3 min-h-[0.75rem] invisible text-xs text-green-600 text-center"
                     aria-live="polite">
                     Please check your email to confirm your subscription.
                 </p>
                 <p id="subscribe-error" 
-                   class="mt-3 min-h-[3rem] invisible text-red-600 text-center"
+                   class="mt-3 min-h-[0.75rem] invisible text-xs text-red-600 text-center"
                    aria-live="polite">
                 </p>
             {% endfor %}
         </div>
 
-        <div class="flex flex-col h-full items-center rounded-2xl border shadow-sm p-6">
+        <div class="max-w-xl mx-auto flex flex-col items-center rounded-2xl border shadow-sm p-6">
             {% for f in submit %} 
-                <div class="text-center w-full min-h-[10rem] flex flex-col items-center justify-start">
+                <div class="text-center w-full flex flex-col items-center justify-start">
                     <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
                     <p class="mt-2 text-slate-600">{{ f.desc }}</p>
                 </div>
 
-                <form id="submit-form"
-                      class="mt-6 flex flex-col items-center gap-3 w-full flex-grow"
-                      onsubmit="return false;"
-                      aria-label="Submit feedback to OppVest Developer">
-                    <div class="relative w-full sm:w-auto">
-                    </div>
-                </form>
-
-                <div class="mt-auto pt-4 h-[3rem] flex items-end">
-                    <button id="submit-button" in-progress
+                <div class="mt-4 flex items-end">
+                    <button id="submit-button"
                             type="button"
                             class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
                             aria-label="Submit feedback or feature request">
@@ -157,15 +144,43 @@
                     </button>
                 </div>
                 
-                <p id="submit-success" 
-                    class="mt-3 min-h-[3rem] invisible text-green-600 text-center"
+                <p  class="mt-3 min-h-[0.75rem] invisible text-xs text-green-600 text-center"
                     aria-live="polite">
-                    Your feedback has been submitted, thanks.                  
                 </p>
-                <p id="submit-error" 
-                   class="mt-3 min-h-[3rem] invisible text-red-600 text-center"
-                   aria-live="polite">
+                <p  class="mt-3 min-h-[0.75rem] invisible text-xs text-red-600 text-center"
+                    aria-live="polite">
                 </p>
+               
+                <div id="feedback-panel" class="grid grid-rows-[0fr] transition-all duration-1000 ease-in-out w-full">
+                    <div class="overflow-hidden w-full">
+                        <form id="submit-form" class="mt-2 flex flex-col gap-3 w-full" onsubmit="return false;">
+                            <input type="text" name="name" placeholder="Your name (optional)" class="rounded-xl border px-4 py-1.5">
+                            <input type="email" name="email" placeholder="you@example.com" required class="rounded-xl border px-4 py-1.5">
+                            <select name="topic" class="rounded-xl border px-4 py-1.5">
+                                <option>Idea</option>
+                                <option>Bug</option>
+                                <option>Question</option>
+                                <option>Other</option>
+                            </select>
+                            <textarea name="message" rows="4" placeholder="Your message (10-1000 characters)" required class="rounded-xl border px-4 py-3"></textarea>
+                            <!-- honeypot field (hidden from humans; caught by bots) -->
+                            <input type="text" name="company" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            <button id="feedback-send" 
+                                    class="inline-flex mt-2 items-center self-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16]">
+                                Send
+                            </button>
+                        </form>
+                        <p id="submit-success" 
+                            class="mt-3 min-h-[0.75rem] invisible text-xs text-green-600 text-center"
+                            aria-live="polite">
+                            Your feedback has been submitted, thanks! 
+                        </p>
+                        <p id="submit-error" 
+                           class="mt-3 min-h-[0.75rem] invisible text-xs text-red-600 text-center"
+                           aria-live="polite">
+                        </p>
+                    </div>
+                </div>
             {% endfor %}
         </div>
     </section>
@@ -184,7 +199,7 @@
                     <p class="mt-2 text-slate-600 min-h-[3rem]">{{ f.call }}</p>
                
                     {% for g in sign_up %}
-                    <a href="#" in-progress 
+                    <a href="" in-progress 
                         class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
                         {{ g.button }}
                     </a>
