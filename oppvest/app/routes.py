@@ -5,6 +5,7 @@ import requests
 
 from flask import Blueprint, render_template, request, jsonify
 from .content.landing import landing_content
+from .services.kpi import aggregate_kpi
 
 bp = Blueprint("main", __name__)
 
@@ -285,3 +286,8 @@ def feedback():
         return jsonify({"ok": True}), 200
 
     return jsonify({"ok": False, "error": "send_failed", "detail": body}), 500
+
+
+@bp.get("/api/kpi")
+def api_kpi():
+    return jsonify({"ok": True, "data": aggregate_kpi()})

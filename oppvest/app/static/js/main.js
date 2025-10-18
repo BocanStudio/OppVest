@@ -212,3 +212,144 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// api/kpi
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+  const kpiRoot = document.getElementById("kpi");
+  if (!kpiRoot) return;
+
+  const el = {
+    subs: $("kpi-mc-subscribed"),
+    feedback30d: $("kpi-resend-30d"),
+    ghCommit: $("kpi-gh-commit"),
+    ghRelease: $("kpi-gh-release"),
+    doDot: $("kpi-do-dot"),
+    doStatus: $("kpi-do-status"),
+    doWhen: $("kpi-do-when"),
+  };
+
+  const setText = (node, val) => {
+    if (!node) return;
+    node.textContent = val !== null && val !== undefined ? String(val) : "=";
+  };
+
+  const setDot = (dot, ok) => {
+    if (!dot) return;
+
+    dot.classList.remove(
+      "bg-emerald-500",
+      "bg-amber-500",
+      "bg-rose-500",
+      "bg-slate-300",
+    );
+    if (ok === true) dot.classList.add("bg-emerald-500");
+    else if (ok === false) dot.classList.add("bg-rose-500");
+    else dot.classList.add("bg-slate-300");
+  };
+
+  const prettyStatus = (s) => {
+    if (!s) return "-";
+    const t = String(s).toLowerCase();
+    const map = {
+      active: "Active",
+      success: "Success",
+      succeeded: "Succeeded",
+      running: "Running",
+      completed: "Completed",
+      error: "Error",
+      failed: "Failed",
+    };
+    return map[t] || t.charAt(0).toUpperCase() + t.slice(1);
+  };
+
+  const fmtCommit = (c) => {
+    if (!c || !c.date) return "-";
+    try {
+      const d = new Date(c.date);
+      const when = d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      //      const sha = c.sha ? c.sha : "";
+      //      const who = c.author ? ` • ${c.author}` : "";
+      return `${when}`;
+    } catch {
+      return "-";
+    }
+  };
+
+  async function loadKpi() {
+    try {
+      const r = await fetch(`/api/kpi?_=${Date.now()}`);
+
+      const raw = await r.text();
+      //      console.log("KPI raw response:", raw);
+
+      let payload;
+      try {
+        payload = JSON.parse(raw);
+      } catch {
+        payload = {};
+      }
+
+      const d = (payload && (payload.data || payload)) || {};
+
+      setText(el.subs, d.mc_subscribed);
+
+      setText(el.feedback30d, d.resend_total_sent);
+
+      setText(el.ghRelease, d.gh_last_release || "-");
+
+      setText(el.ghCommit, fmtCommit(d.gh_last_commit));
+
+      setText(el.doStatus, prettyStatus(d.do_status));
+
+      setText(
+        el.doWhen,
+        d.do_when
+          ? new Date(d.do_when).toLocaleString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "-",
+      );
+
+      setDot(
+        el.doDot,
+        d.do_ok === true ? true : d.do_ok === false ? false : null,
+      );
+    } catch {
+      console.error("KPI load failed:", e);
+    }
+  }
+  loadKpi();
+});
+
+// development status tooltip actions
+document.addEventListener("DOMContentLoaded", () => {
+  const tooltipButtons = document.querySelectorAll("[data-tooltip]");
+
+  tooltipButtons.forEach((btn) => {
+    const tooltipId = btn.getAttribute("data-tooltip");
+    const tooltip = document.getElementById(tooltipId);
+    if (!tooltip) return;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      tooltip.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!btn.contains(e.target) && !tooltip.contains(e.target)) {
+        tooltip.classList.add("hidden");
+      }
+    });
+  });
+});
