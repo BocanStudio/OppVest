@@ -1,98 +1,26 @@
-import os
-import hashlib
-import json
-import requests
+# pylint: disable=missing-module-docstring, missing-function-docstring, line-too-long, too-many-branches, too-many-return-statements, fixme
+# TODO: reduce branching in /subscribe by extracting state handlers
+
+import logging
 
 from flask import Blueprint, render_template, request, jsonify
+
+from oppvest.services.mailchimp import (
+    mc_has_config,
+    mc_upsert_pending,
+    mc_get_member,
+    mc_resend_confirmation,
+    mc_patch_status,
+)
+
+from oppvest.services.resend import rs_send_feedback_email
+
 from .content.landing import landing_content
 from .services.kpi import aggregate_kpi
 
+log = logging.getLogger(__name__)
+
 bp = Blueprint("main", __name__)
-
-
-# mailchimp helper code
-API_KEY = os.getenv("MAILCHIMP_API_KEY")
-DC = os.getenv("MAILCHIMP_SERVER_PREFIX")
-LIST_ID = os.getenv("MAILCHIMP_LIST_ID")
-AUTH = ("anystring", API_KEY) if API_KEY else None
-BASE = f"https://{DC}.api.mailchimp.com/3.0" if DC else None
-
-
-def _hash(email: str) -> str:
-    import hashlib
-    return hashlib.md5(email.strip().lower().encode("utf-8")).hexdigest()
-
-
-def mc_upsert_pending(email: str, tags=None):
-    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
-    payload = {"email_address": email, "status_if_new": "pending"}
-    if tags:
-        payload["tags"] = tags
-    r = requests.put(url, auth=AUTH, headers={
-                     "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
-    return r.status_code, (r.json() if r.content else {})
-
-
-def mc_get_member(email: str):
-    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
-    r = requests.get(url, auth=AUTH, timeout=10)
-    return r.status_code, (r.json() if r.content else {})
-
-
-def mc_resend_confirmation(email: str):
-    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}/actions/resend-confirmation"
-    r = requests.post(url, auth=AUTH, timeout=10)
-    return r.status_code, (r.json() if r.content else {})
-
-
-def mc_patch_status(email: str, status: str):
-    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
-    payload = {"status": status}
-    r = requests.patch(url, auth=AUTH, headers={
-                       "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
-    return r.status_code, (r.json() if r.content else {})
-
-
-# resend helper code
-FEEDBACK_PROVIDER = os.getenv("FEEDBACK_PROVIDER", "resend").lower()
-FEEDBACK_TO = os.getenv("FEEDBACK_TO")
-FEEDBACK_FROM = os.getenv("FEEDBACK_FROM")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY")
-
-
-def send_via_resend(subject: str, html: str, text: str, reply_to: str | None = None):
-    """
-    POST https://api.resend.com/emails
-    Success: 200 with {"id": "..."}.
-    """
-    if not RESEND_API_KEY or not FEEDBACK_FROM or not FEEDBACK_TO:
-        return 500, {"error": "resend_misconfigured"}
-
-    payload = {
-        "from": FEEDBACK_FROM,
-        "to": [FEEDBACK_TO],
-        "subject": subject,
-        "html": html,
-        "text": text
-    }
-
-    if reply_to:
-        payload["reply_to"] = [reply_to]
-
-    r = requests.post(
-        "https://api.resend.com/emails",
-        headers={
-            "Authorization": f"Bearer {RESEND_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        data=json.dumps(payload),
-        timeout=10,
-    )
-    return r.status_code, (r.json() if r.content else {})
-
-
-def send_feedback_email(subject: str, html: str, text: str, reply_to: str | None = None):
-    return send_via_resend(subject, html, text, reply_to=reply_to)
 
 
 @bp.get("/")
@@ -102,10 +30,6 @@ def index():
 
 @bp.post("/subscribe")
 def subscribe():
-
-    # debug
-    print("CONTENT-TYPE:", request.content_type)
-    print("FORM:", dict(request.form))
 
     data = request.get_json(silent=True) or {}
 
@@ -117,31 +41,23 @@ def subscribe():
     )
     email = email.strip().lower()
 
-    # debug
-    print("EXTRACTED EMAIL:", email)
-
     if not email:
         return jsonify({"ok": False, "error": "missing_email"}), 400
 
-    if not (API_KEY and DC and LIST_ID):
+    if not mc_has_config():
         return jsonify({"ok": False, "error": "server_misconfigured"}), 500
 
-    # debug
-    print(
-        f"[SUBSCRIBE] email={email} dc={DC} list={LIST_ID} key*={str(API_KEY)[-6:]}")
-
     # try idempotent upsert to 'pending'
-    status, body = mc_upsert_pending(email, tags=["OppVest-Landing"])
+    status, body = mc_upsert_pending(email, tags=["OppVest-Site"])
 
-    # debug
-    print("[MC upsert]", status, body if status >= 400 else "{ok}")
+    log.debug("[MC] Upsert Status: %s: %s", status,
+              body if status >= 400 else "{ok}")
 
     if 200 <= status < 300:
 
         mc_state = (body or {}).get("status")
 
-        # debug
-        print("[MC state after upsert]", mc_state)
+        log.debug("[MC] State After Upsert: %s", mc_state)
 
         if mc_state == "pending":
             return jsonify({"ok": True, "info": "pending_or_updated"}), 200
@@ -154,8 +70,7 @@ def subscribe():
             # change state to pending to restart opt-in
             ps, pb = mc_patch_status(email, "pending")
 
-            # debug
-            print("[MC patch->pending]", ps, pb)
+            log.debug("[MC] Patch->Pending Status:%s", ps)
 
             if 200 <= ps < 300:
                 return jsonify({"ok": True, "info": "reinvited"}), 200
@@ -168,8 +83,7 @@ def subscribe():
         m_status, member = mc_get_member(email)
         mc_state = (member or {}).get("status")
 
-        # debug
-        print("[MC get after 2xx]", m_status, {"status": mc_state})
+        log.debug("[MC] 2xx Status: %s: %s", m_status, mc_state)
 
         if mc_state == "pending":
             return jsonify({"ok": True, "info": "pending_or_updated"}), 200
@@ -181,12 +95,13 @@ def subscribe():
         if mc_state == "unsubscribed":
             ps, pb = mc_patch_status(email, "pending")
 
-            # debug
-            print("[MC patch->pending]", ps, pb)
+            log.debug("[MC] Patch->Pending Status: %s: %s", ps, pb)
 
             if 200 <= ps < 300:
                 return jsonify({"ok": True, "info": "reinvited"}), 200
+
             return jsonify({"ok": False, "error": "retry_failed", "detail": pb}), 400
+
         if mc_state in ("cleaned", "archived"):
             return jsonify({"ok": False, "error": f"member_{mc_state}", "detail": "Cannot send confirmation to this addresss."}), 400
 
@@ -200,16 +115,16 @@ def subscribe():
         m_status, member = mc_get_member(email)
         state = (member or {}).get("status")
 
-        # debug
-        print("[MC get]", m_status, {"status": state})
+        log.debug("[MC] GET Status: %s: %s", m_status, state)
 
         if state == "pending":
 
             # resend confirmation email (may be throttled)
             rs, rb = mc_resend_confirmation(email)
 
-            # debug
-            print("[MC resend]", rs, rb if rs >= 400 else "{ok}")
+            log.debug("[MC] Resend Status: %s: %s",
+                      rs, rb if rs >= 400 else "{ok}")
+
             if 200 <= rs < 300:
                 return jsonify({"ok": True, "info": "resent"}), 200
 
@@ -224,8 +139,8 @@ def subscribe():
             # change state to pending to restart opt-in
             ps, pb = mc_patch_status(email, "pending")
 
-            # debug
-            print("[MC patch->pending]", ps, pb if ps >= 400 else "{ok}")
+            log.debug("[MC] Patch->Pending Status: %s: %s",
+                      ps, pb if ps >= 400 else "{ok}")
 
             if 200 <= ps < 300:
                 return jsonify({"ok": True, "info": "reinvented"}), 200
@@ -254,10 +169,13 @@ def feedback():
     url = (request.form.get("url") or data.get("url") or "").strip()
 
     if honey:
+        log.error("[RS] Input Error: Bot Detected")
         return jsonify({"ok": False, "error": "bot_detected"}), 400
     if not email or not message:
+        log.error("[RS] Input Error: Missing Required Fields")
         return jsonify({"ok": False, "error": "missing_fields"}), 400
     if len(message) < 10 or len(message) > 1000:
+        log.error("[RS] Input Error: Invalid Length")
         return jsonify({"ok": False, "error": "invalid_length"}), 400
 
     ip = request.headers.get(
@@ -279,12 +197,13 @@ def feedback():
     <pre style="white-space:pre-wrap">{message}</pre>
     """
 
-    status, body = send_feedback_email(subject, html, text, reply_to=email)
-    print("[FEEDBACK email]", status, body)
+    status, body = rs_send_feedback_email(subject, html, text, reply_to=email)
 
     if status == 200 and isinstance(body, dict) and body.get("id"):
+        log.debug("[RS] Request Succeeded: %s: %s", status, body)
         return jsonify({"ok": True}), 200
 
+    log.error("[RS] Request Failed: %s: %s", status, body)
     return jsonify({"ok": False, "error": "send_failed", "detail": body}), 500
 
 
