@@ -14,9 +14,9 @@ from oppvest.services.mailchimp import (
 )
 
 from oppvest.services.resend import rs_send_feedback_email
+from oppvest.services.kpi import aggregate_kpi
 
 from .content.landing import landing_content
-from .services.kpi import aggregate_kpi
 
 log = logging.getLogger(__name__)
 

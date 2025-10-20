@@ -2,11 +2,16 @@
 .DS_Store
 
 # Node
-node_modueles/
+node_modules/
+apps/site/node_modules/
+apps/app/node_modules/
+apps/api/node_modules/
 *.log
 
 # Tailwind CSS Compiled Outputs
-oppvest/app/static/css/main.css
+apps/site/static/css/main.css
+apps/app/static/css/main.css
+apps/api/static/css/main.css
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -216,4 +221,3 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
-node_modules/
