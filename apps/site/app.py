@@ -1,7 +1,7 @@
 # pylint: disable=missing-module-docstring, missing-function-docstring, line-too-long, too-many-branches, too-many-return-statements, fixme
 
 import os
-from oppvest.app import create_app
+from apps.site import create_app
 
 app = create_app()
 

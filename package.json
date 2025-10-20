@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev:css": "tailwindcss -i ./oppvest/app/static/css/tailwind.css -o ./oppvest/app/static/css/main.css --watch",
-    "build:css": "tailwindcss -i ./oppvest/app/static/css/tailwind.css -o ./oppvest/app/static/css/main.css --minify"
+    "dev:css": "tailwindcss -i ./apps/site/static/css/tailwind.css -o ./apps/site/static/css/main.css --watch",
+    "build:css": "tailwindcss -i ./apps/site/static/css/tailwind.css -o ./apps/site/static/css/main.css --minify"
   },
   "repository": {
     "type": "git",
