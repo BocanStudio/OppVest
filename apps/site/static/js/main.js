@@ -274,8 +274,6 @@ document.addEventListener("DOMContentLoaded", () => {
         hour: "2-digit",
         minute: "2-digit",
       });
-      //      const sha = c.sha ? c.sha : "";
-      //      const who = c.author ? ` • ${c.author}` : "";
       return `${when}`;
     } catch {
       return "-";
@@ -287,7 +285,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const r = await fetch(`/api/kpi?_=${Date.now()}`);
 
       const raw = await r.text();
-      //      console.log("KPI raw response:", raw);
 
       let payload;
       try {
@@ -352,4 +349,30 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+});
+
+// dark mode toggle
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const root = document.documentElement;
+    const isDark = root.classList.toggle("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  });
+});
+
+// reveal
+document.addEventListener("DOMContentLoaded", () => {
+  const els = document.querySelectorAll(".reveal");
+  if (!els.length) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add("in-view");
+      });
+    },
+    { threshold: 0.15 },
+  );
+  els.forEach((el) => io.observe(el));
 });
