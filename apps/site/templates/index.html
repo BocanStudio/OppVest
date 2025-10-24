@@ -6,29 +6,32 @@
     <section class="text-center">
         {% for f in hook %}
             <h1 class="text-4xl font-bold tracking-tight">{{ f.title }}</h1>
-            <p class="mt-3 text-lg text-slate-600">{{ f.desc }}</p>
+            <p class="mt-3 text-lg text-slate-600 dark:text-[#B0B0B0]">{{ f.desc }}</p>
         {% endfor %}
         </section>
 
     <!-- value-prop -->
     <section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
         {% for f in value %}
-            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+            <div class="rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                 <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.title }}" class="h-20 object-contain mx-auto mb-4" loading="lazy">
                 <h3 class="text-lg font-semibold text-center">{{ f.title }}</h3>
-                <p class="mt-2 text-slate-600 text-justify">{{ f.desc }}</p>
+                <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] text-justify">{{ f.desc }}</p>
             </div>
         {% endfor %}
     </section>
 
     <!-- call-to-action-sign-up -->
     <section class="mt-10 sm:mt-12 max-w-xl mx-auto gap-10"> 
-            <div class="flex flex-col items-center rounded-2xl border shadow-sm p-6">
+            <div class="flex flex-col items-center rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] shadow-sm dark:shadow-[#444444] hover:shadow-lg p-6 
+                    transition-transform duration-300 hover:-translate-y-1">
             {% for f in sign_up %}
             <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
-                <p class="mt-2 text-slate-600 text-center">{{ f.desc|safe }}</p>
+                <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] text-center">{{ f.desc|safe }}</p>
                 <a href="" in-progress 
-                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                    class="mt-6 inline-flex items-center rounded-lg border border-green-800 hover:border-[#052e16] px-3 py-1.5 bg-green-800 
+                            text-white text-lg font-semibold hover:bg-[#052e16] transition-colors duration-200 ease-out">
                     {{ f.button }}
                 </a>
             {% endfor %}
@@ -36,11 +39,11 @@
     </section>
 
     <!-- about -->
-    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="about">
+    <h2 class="reveal scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="about">
         About OppVest
     </h2>
-    <section class="mt-6 max-w-6xl mx-auto shadow-md bg-white p-6" id="about">
-        <div class="mt-2 flex flex-col items-center text-center text-lg">
+    <section class="mt-6 max-w-6xl mx-auto" id="about">
+        <div class="revealmt-2 flex flex-col items-center text-center text-lg">
             <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="h-36 w-36 mr-2" loading="lazy">
             {% for f in about %} 
                 <p class="mt-8">{{ f.text|safe }}</p>
@@ -49,12 +52,13 @@
         
         <!-- features -->
         {% for f in features %}
-            <div class="mt-15 text-center">
+            <div class="reveal mt-15 text-center rounded-2xl border bg-[#F5F5F5] dark:bg-[#121212] dark:border-[#444444] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                     transition-transform duration-300 hover:-translate-y-1">
                 <h2 class="text-2xl font-semibold">{{ f.title }}</h2>
-                <p class="mt-2 text-slate-600 text-xl">{{ f.differ }}</p>
+                <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] text-xl">{{ f.differ }}</p>
                 <div class="mt-2 flex flex-col lg:flex-row items-center lg:items-start gap-12">
                     <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.alt }}" class="w-30 h-30 object-contain sm:mb-4" loading="lazy">
-                    <ul class="sm:mt-3 space-y-1 text-slate-600 text-lg">
+                    <ul class="sm:mt-3 space-y-1 text-slate-600 dark:text-[#B0B0B0] text-lg">
                         {% for item in f.points %}
                         <li class="flex items-start gap-2">
                             <span class="text-green-600 mt-1">&#10004</span>
@@ -68,30 +72,33 @@
     </section>
         
     <!-- customer -->
-    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="customer">
+    <h2 class="reveal scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="customers">
         Customer Personas
     </h2>
     {% for f in persona %}
-        <p class="mt-2 text-slate-600 max-w-4xl mx-auto text-center">{{ f.text|safe}}</p>
+        <p class="reveal mt-2 text-slate-600 dark:text-[#B0B0B0] max-w-4xl mx-auto text-center">{{ f.text|safe}}</p>
     {% endfor %}
-    <section class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl text-center mx-auto">
+    <section class="reveal mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-6xl text-center mx-auto">
         {% for f in customer %}
-            <div class="flex flex-col items-center bg-white p-6 shadow-sm">
+            <div class="flex flex-col items-center rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                    transition-transform duration-300 hover:-translate-y-1">
                 <h2 class="text-xl font-semibold">{{ f.title }}</h2>
                 <h2 class="mt-2 text-xl font-semibold">{{ f.name }}</h2>
                 <img src="{{ url_for('static', filename=f.image) }}" alt="{{ f.title }}" class="h-45 object-contain mb-4" loading="lazy">
-                <p class="mt-2 text-slate-600 text-justify">{{ f.desc|safe }}</p>
+                <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] text-justify">{{ f.desc|safe }}</p>
             </div>
         {% endfor %}
     </section>
     
     <!-- call-to-action--subscribe-and-submit-feature-request -->
-    <section class="scroll-mt-[6rem] mt-10 sm:mt-24 flex flex-col max-w-4xl mx-auto gap-8" id="cta_sub"> 
-        <div class="max-w-xl mx-auto items-center rounded-2xl border shadow-sm p-6">
+    <section class="scroll-mt-[6rem] mt-10 sm:mt-24 flex flex-col max-w-4xl mx-auto gap-8" id="subscribe"> 
+        <div class="reveal max-w-xl mx-auto items-center rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] 
+                shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                transition-transform duration-300 hover:-translate-y-1 p-6">
             {% for f in subscribe %}
                 <div class="text-center flex flex-col items-center justify-start">
                     <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
-                    <p class="mt-2 text-slate-600">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0]">{{ f.desc|safe }}</p>
                 </div>
                 
                 <form id="subscribe-form" 
@@ -110,7 +117,8 @@
                     <button id="subscribe-button"
                             type="submit"
                             form="subscribe-form"
-                            class="items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
+                            class="items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60 
+                                    transition-colors duration-200 ease-out"
                             aria-label="Submit email to subscribe">
                         {{ f.button }}
                     </button>
@@ -128,17 +136,20 @@
             {% endfor %}
         </div>
 
-        <div class="max-w-xl mx-auto flex flex-col items-center rounded-2xl border shadow-sm p-6">
+        <div class="reveal max-w-xl mx-auto flex flex-col items-center rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] 
+                shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                transition-transform duration-300 hover:-translate-y-1 p-6">
             {% for f in submit %} 
                 <div class="text-center w-full flex flex-col items-center justify-start">
                     <h2 class="mt-2 text-2xl font-bold">{{ f.title }}</h2>
-                    <p class="mt-2 text-slate-600">{{ f.desc }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0]">{{ f.desc }}</p>
                 </div>
 
                 <div class="mt-4 flex items-end">
                     <button id="submit-button"
                             type="button"
-                            class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60"
+                            class="inline-flex items-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16] disabled:opacity-60 
+                                    transition-colors duration-200 ease-out"
                             aria-label="Submit feedback or feature request">
                         {{ f.button }}
                     </button>
@@ -166,7 +177,8 @@
                             <!-- honeypot field (hidden from humans; caught by bots) -->
                             <input type="text" name="company" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                             <button id="feedback-send" 
-                                    class="inline-flex mt-2 items-center self-center rounded-lg bg-green-800 px-3 py-1.5 text-white text-lg font-semibold hover:bg-[#052e16]">
+                                    class="inline-flex mt-2 items-center self-center rounded-lg bg-green-800 px-3 py-1.5 
+                                            text-white text-lg font-semibold hover:bg-[#052e16]">
                                 Send
                             </button>
                         </form>
@@ -185,36 +197,40 @@
         </div>
     </section>
 
-    <!-pricing-> 
-    <h2 class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="pricing">
+    <!-- pricing --> 
+    <h2 class="reveal scroll-mt-[6rem] mt-24 text-4xl font-bold text-center" id="pricing">
         Pricing Model
     </h2>
-    <section class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto text-center">
+    <section class="reveal mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto text-center">
         {% for f in pricing %}
             {% if f.title == "Founding Member" %}
-                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <div class="rounded-2xl border dark:border-[#444444] bg-white bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                     <h3 class="text-lg font-semibold">{{ f.title }}</h3>
                     <h2 class="text-xl font-semibold">{{ f.price }}</h2>
-                    <p class="mt-2 text-slate-600 min-h-[9rem]">{{ f.desc|safe }}</p>
-                    <p class="mt-2 text-slate-600 min-h-[3rem]">{{ f.call }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] min-h-[9rem]">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] min-h-[3rem]">{{ f.call }}</p>
                
                     {% for g in sign_up %}
                     <a href="" in-progress 
-                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 hover:border-[#052e16] px-3 py-1.5 bg-green-800 
+                                text-white text-lg font-semibold hover:bg-[#052e16] transition-colors duration-200 ease-out">
                         {{ g.button }}
                     </a>
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="rounded-2xl border bg-gray-300 p-6 shadow-sm">
+                <div class="rounded-2xl border dark:border-[#444444] bg-gray-300 bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                     <h3 class="text-lg font-semibold">{{ f.title }}</h3>
                     <h2 class="text-xl font-semibold">{{ f.price }}</h2>
-                    <p class="mt-2 text-slate-700 min-h-[9rem]">{{ f.desc|safe }}</p>
-                    <p class="mt-2 text-slate-600 min-h-[3rem]">{{ f.call }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] min-h-[9rem]">{{ f.desc|safe }}</p>
+                    <p class="mt-2 text-slate-600 dark:text-[#B0B0B0] min-h-[3rem]">{{ f.call }}</p>
    
                     {% for g in subscribe %}
-                    <a href="#cta_sub" 
-                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white text-lg font-semibold hover:bg-[#052e16]">
+                    <a href="#subscribe" 
+                        class="mt-6 inline-flex items-center rounded-lg border border-green-800 hover:border-[#052e16] px-3 py-1.5 bg-green-800 
+                                text-white text-lg font-semibold hover:bg-[#052e16] transition-colors duration-200 ease-out">
                         {{ g.button }}
                     </a>
                     {% endfor %}
@@ -230,18 +246,20 @@
     </h2>
     <section id="kpi" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto">
         {% for f in developer %}
-            <div class="bg-white p-6 shadow-sm">
+            <div class="rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                    transition-transform duration-300 hover:-translate-y-1">
                 <h2 class="text-2xl font-semibold text-center mb-4">{{ f.title }}</h2>
-                <p class="mt-4 text-slate-600 text-justify">{{ f.text }}</p>
-                <p class="mt-4 text-slate-600 px-[10rem]">{{ f.signature }}</p>
+                <p class="mt-4 text-slate-600 dark:text-[#B0B0B0] text-justify">{{ f.text }}</p>
+                <p class="mt-4 text-slate-600 dark:text-[#B0B0B0] px-[10rem]">{{ f.signature }}</p>
             </div>
         {% endfor %}
             <div class="grid grid-cols-3 gap-6 text-center">
               <h2 class="mt-6 text-2xl font-semibold text-center col-span-3">Key Performance Indicators</h2>
 
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                 <p class="text-3xl font-bold text-green-700">-</p>
-                <p class="text-slate-500 text-sm text-center">Sign Ups</p>
+                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Sign Ups</p>
                 <!-- tooltip to be added in future feature update
                 <button 
                         class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
@@ -256,101 +274,112 @@
                 -->
               </div>
               
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                 <p id="kpi-mc-subscribed" class="text-3xl font-bold text-blue-700">-</p>
-                <p class="text-slate-500 text-sm text-center">Subscriptions</p>
+                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Subscriptions</p>
                 <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
+                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
                         aria-label="Vendor: Mailchimp"
                         data-tooltip="mailchimp-tooltip">
                     ⓘ
                 </button>
                 <div id="mailchimp-tooltip" 
                         role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
+                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
+                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
                     Source: Mailchimp Audience API
                 </div> 
               </div>
               
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1">
                 <p id="kpi-resend-30d" class="text-3xl font-bold text-indigo-700">-</p>
-                <p class="text-slate-500 text-sm text-center">Feedback</p>
+                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Feedback</p>
                 <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
+                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
                         aria-label="Vendor: Resend"
                         data-tooltip="resend-tooltip">
                     ⓘ 
                 </button>
                 <div id="resend-tooltip" 
                         role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
+                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
+                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
                     Source: Resend Emails API
                 </div>
               </div>
               
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
                 <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 whitespace-nowrap">Latest Commit:</p>
-                    <p id="kpi-gh-commit" class="text-slate-500 text-sm">-</p>
+                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Commit:</p>
+                    <p id="kpi-gh-commit" class="text-slate-500 dark:text-[#B0B0B0] text-sm">-</p>
                 </div>
                 <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
+                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
                         aria-label="Vendor: GitHub"
                         data-tooltip="github1-tooltip">
                     ⓘ
                 </button>
                 <div id="github1-tooltip" 
                         role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
+                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
+                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
                     Source: GitHub REST API
                 </div>
               </div>
               
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
+              <div class="relative group p-2 sm:p-4 dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
                 <div class="flex flex-wrap items-center gap-2 ml-4"> 
-                    <p class="text-lg font-semibold text-slate-700 whitespace-nowrap">Latest Release:</p>
-                    <p id="kpi-gh-release" class="text-slate-500 text-sm">-</p>
+                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Release:</p>
+                    <p id="kpi-gh-release" class="text-slate-500 dark:text-[#B0B0B0] text-sm">-</p>
                 </div>
                 <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
+                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
                         aria-label="Vendor: GitHub"
                         data-tooltip="github2-tooltip">
                     ⓘ
                 </button>
                 <div id="github2-tooltip"
                         role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
+                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
+                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
                     Source: GitHub REST API
                 </div>
               </div>
               
-              <div class="relative group p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
                 <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 whitespace-nowrap">Latest Deployment:</p>
+                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Deployment:</p>
                     <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span id="kpi-do-dot" class="inline-block h-2.5 w-2.5 rounded-full bg-slate-300"></span>
-                        <span id="kpi-do-status" class ="text-slate-600 text-sm font-medium whitespace-nowrap">-</span>
-                        <span class="text-slate-400 text-sm select-none">•</span>
-                        <span id="kpi-do-when" class="text-slate-500 text-sm whitespace-nowrap">-</span>
+                        <span id="kpi-do-status" class ="text-slate-600 dark:text-[#B0B0B0] text-sm font-medium whitespace-nowrap">-</span>
+                        <span class="text-slate-400 dark:text-[#B0B0B0] text-sm select-none">•</span>
+                        <span id="kpi-do-when" class="text-slate-500 dark:text-[#B0B0B0] text-sm whitespace-nowrap">-</span>
                     </div>
                 </div>
                 <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
+                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
                         aria-label="Vendor: DigitalOcean"
                         data-tooltip="digitalocean-tooltip">
                     ⓘ
                 </button>
                 <div id="digitalocean-tooltip"
                         role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
+                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
+                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
                     Source: DigitalOcean App Platform API
                 </div>
               </div>
               
-              <div class="p-2 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition col-span-3">
+              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
+                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
                 <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 whitespace-nowrap">Feature In Progress:</p>
-                    <p class="text-slate-500 text-sm">Add dark mode and animations to landing page.</p>
+                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Feature In Progress:</p>
+                    <p class="text-slate-500 dark:text-[#B0B0B0] text-sm">Stripe integration to process new user sign ups.</p>
                 </div>
               </div>
 

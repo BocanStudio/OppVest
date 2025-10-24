@@ -1,41 +1,77 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
     
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content="{{ meta or 'OppVest is a financial planning dashboard combining real estate, job, and stock maret data in one place.' }}"/>
+        <meta name="description" content="{{ meta or 'OppVest is a financial planning dashboard combining real estate, job, and stock market data in one place.' }}"/>
         <title>{{ title or "OppVest" }}</title>
+        <script>
+            (function () {
+                const ls = localStorage.getItem("theme");
+                const mql = window.matchMedia("(prefers-color-scheme: dark)");
+                const shouldDark = ls ? ls === "dark" : mql.matches;
+                if (shouldDark) document.documentElement.classList.add("dark");
+            })();
+        </script>
         <link rel="icon" type="img/x-icon" href="{{ url_for('static', filename='img/logo.png') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     </head>
 
-    <body class="flex flex-col min-h-screen bg-slate-70 text-slate-800 antialiased" style="--nav-h:12rem;">
-        <header id="site-header" class="sticky top-0 z-50 bg-gray-800 backdrop-blur supports-[backdrop-filter]:bg-gray-300 border-b">
-            <div class="mx-auto max-w-6x1 w-full px-4 py-2 flex items-center justify-between">
-                <a href="{{ url_for('main.index') }}" class="flex text-3xl font-semibold tracking-tight">
+    <body class="flex flex-col min-h-screen bg-[#F5F5F5] dark:bg-[#121212] text-slate-800 dark:text-[#E0E0E0] antialiased" style="--nav-h:12rem;">
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div class="absolute inset-0 bg-ov-accents"></div>
+        </div>
+        <div class="h-2 sm:h-3"></div>
+        <div class="relative z-10">
+        <header id="site-header" 
+            class="sticky top-3 z-50">
+            
+            <div class="max-w-6x1 px-4 py-2 flex items-center justify-between
+                        mx-3 bg-gray-300 dark:bg-[#121212] text-black dark:text-[#E0E0E0] backdrop-blur supports-[backdrop-filter]:bg-gray-300
+                        border rounded-2xl dark:border-[#444444]">
+                <a href="{{ url_for('main.index') }}" 
+                    class="flex text-3xl font-semibold tracking-tight transition-transform duration-300 hover:-translate-y-0.5">
                     <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" class="h-12 w-12 mr-2">
                     <span class="align-middle translate-y-1">OppVest</span>
                 </a>
+                <button id="theme-toggle" 
+                    class="text-sm mx-4 px-2 py-1 rounded-lg border border-black dark:border-[#E0E0E0] 
+                            transition-transform duration-300 hover:-translate-y-0.5 
+                            ring hover:ring-2 dark:hover:ring-4 dark:ring-[#444444]">
+                    <span class="dark:hidden">☾ Dark</span>
+                    <span class="hidden dark:inline">☀︎ Light</span>
+                </button>
                 <button id="mobile-menu-button"
-                    class="lg:hidden inline-flex items-center rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100">
-                    Menu
+                    class="lg:hidden inline-flex items-center rounded-md border border-black dark:border-[#E0E0E0] px-3 py-1 text-sm hover:bg-slate-100
+                            ring hover:ring-2 dark:hover:ring-4 dark:ring-[#444444]">
+                    &#8801;
                 </button>
                 <nav class="hidden lg:flex items-center space-x-6 text-lg font-semibold ml-auto">
                     <a href="#about" 
-                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        class="inline-flex items-center rounded-lg 
+                                border border-gray-300 dark:border-[#121212] px-3 py-1.5 text-black dark:text-[#E0E0E0] 
+                                hover:bg-gray-400 dark:hover:bg-[#052e16] transition-colors duration-200 ease-out 
+                                transition-transform duration-300 hover:-translate-y-0.5">
                         About
                     </a>
-                    <a href="#customer" 
-                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                    <a href="#customers" 
+                        class="inline-flex items-center rounded-lg 
+                                border border-gray-300 dark:border-[#121212] px-3 py-1.5 text-black dark:text-[#E0E0E0] 
+                                hover:bg-gray-400 dark:hover:bg-[#052e16] transition-colors duration-200 ease-out 
+                                transition-transform duration-300 hover:-translate-y-0.5">
                         Customers
                     </a>
                     <a href="#pricing" 
-                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        class="inline-flex items-center rounded-lg border border-gray-300 dark:border-[#121212] px-3 py-1.5 text-black dark:text-[#E0E0E0] 
+                                hover:bg-gray-400 dark:hover:bg-[#052e16] transition-colors duration-200 ease-out 
+                                transition-transform duration-300 hover:-translate-y-0.5">
                         Pricing
                     </a>
                     <a href="#status" 
-                        class="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-black hover:bg-gray-400">
+                        class="inline-flex items-center rounded-lg border border-gray-300 dark:border-[#121212] px-3 py-1.5 text-black dark:text-[#E0E0E0] 
+                                hover:bg-gray-400 dark:hover:bg-[#052e16] transition-colors duration-200 ease-out 
+                                transition-transform duration-300 hover:-translate-y-0.5">
                         Status
                     </a>
                     <!--
@@ -49,18 +85,22 @@
                     </a>
                     -->
                     <a href="" in-progress 
-                        class="inline-flex items-center rounded-lg border border-green-800 px-3 py-1.5 bg-green-800 text-white hover:bg-[#052e16]">
+                        class="inline-flex items-center rounded-lg border-green-800 hover:border-[#052e16] border px-3 py-1.5 bg-green-800 text-white 
+                                hover:bg-[#052e16] transition-colors duration-200 ease-out 
+                                transition-transform duration-300 hover:-translate-y-0.5">
                         Sign Up
                     </a>
                 </nav>
             </div>
-            <nav id="mobile-menu" class="lg:hidden border-t hidden flex flex-col items-center space-y-3 py-3">
-                <a href="#about"    class="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">About</a>
-                <a href="#customer" class="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">Customer</a>
-                <a href="#pricing"  class="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">Pricing</a>
-                <a href="#status"  class="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">Status</a>
+            <nav id="mobile-menu" class="lg:hidden hidden fixed inset-x-30 flex flex-col items-center space-y-3 py-3
+                        mt-2 mx-3 bg-gray-300 dark:bg-[#121212] text-black dark:text-[#E0E0E0] border rounded-2xl dark:border-[#444444]">
+                <a href="#about"     class="block px-4 py-3 text-sm text-slate-700 dark:text-[#E0E0E0] hover:bg-slate-50 dark:hover:bg-slate-800">About</a>
+                <a href="#customers" class="block px-4 py-3 text-sm text-slate-700 dark:text-[#E0E0E0] hover:bg-slate-50 dark:hover:bg-slate-800">Customer</a>
+                <a href="#pricing"   class="block px-4 py-3 text-sm text-slate-700 dark:text-[#E0E0E0] hover:bg-slate-50 dark:hover:bg-slate-800">Pricing</a>
+                <a href="#status"    class="block px-4 py-3 text-sm text-slate-700 dark:text-[#E0E0E0] hover:bg-slate-50 dark:hover:bg-slate-800">Status</a>
                 <a href="" in-progress 
-                    class="inline-block rounded-sm border-green-800 bg-green-800 text-white font-semibold hover:bg-[#052e16] px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">
+                    class="inline-block rounded-sm border-green-800 hover:border-[#052e16] bg-green-800 text-white font-semibold 
+                            hover:bg-[#052e16] px-4 py-3 text-sm text-slate-700 hover:bg-slate-50">
                     Sign Up
                 </a>
             </nav>
@@ -71,7 +111,7 @@
         </main>
 
         <div id="soonModal" class="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity">
-            <div class="w-[90vw] max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div class="w-[90vw] max-w-md rounded-2xl bg-white dark:bg-[#888888] p-6 shadow-xl">
                 <div class="flex items-start gap-3">
                     <div class="grid h-10 w-10 place-items-center rounded-full bg-green-600/10">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -80,24 +120,26 @@
                     </div>
                     <div class="flex-1">
                         <h3 class="text-lg font-semibold">Coming soon</h3>
-                        <p class="mt-1 text-sm text-slate-600">This feature is currently in development. Check back soon!</p>
+                        <p class="mt-1 text-sm text-slate-600 dark:text-white">This feature is currently in development. Check back soon!</p>
                     </div>
-                    <button data-close class="ml-2 rounded-md p-2 text-slate-500 hover:text-slate-700">&times;</button>
+                    <button data-close class="ml-2 rounded-md p-2 text-slate-600 dark:text-white hover:text-slate-700 dark:hover:bg-[#052e16]">&times;</button>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
-                    <button data-close class="rounded-lg px-3 py-1.5 text-slate-700 hover:bg-slate-100">Close</button>
+                    <button data-close class="rounded-lg px-3 py-1.5 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#052e16]">Close</button>
                 </div>
             </div>
         </div>
 
-        <footer class="w-full text-center mt-auto bg-white">
-            <div class="mx-auto w-1/2 border-t border-gray-300"></div>
-            <div class="mx-auto max-w-6x1  px-4 py-6 text-sm text-slate-500">
+        <footer class="bottom-3 z-300 mx-3 sm:mx-30 text-center bg-[#F5F5F5] dark:bg-[#121212] border rounded-2xl dark:border-[#444444]">
+            
+
+            <div class="mx-auto max-w-6x1 px-4 py-6 text-sm text-slate-500 dark:text-[#B0B0B0]">
                  Copyright 2025 Bocan Studio, LLC. All rights reserved.
             </div>
         </footer>
-
+        <div class="h-2 sm:h-3"></div>
         <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        </div>
     </body>
 
 </html>
