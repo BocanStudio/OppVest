@@ -1,0 +1,31 @@
+session_name: OppVest
+windows:
+    - window_name: editor-project
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate 
+        - nvim
+    - window_name: shell
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate
+    - window_name: tailwind
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate
+        - npm run dev:css            
+    - window_name: flask-site[5001]
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate
+        - python -m apps.site.app
+    - window_name: flask-app[5002]
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate
+        - python -m apps.app.app
+    - window_name: flask-api[5003]
+      shell_command_before:
+        - cd ~/Developer/BocanStudio/OppVest/
+        - source .venv/bin/activate
+        - python -m apps.api.app
