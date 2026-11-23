@@ -19,6 +19,11 @@
     </head>
 
     <body class="flex flex-col min-h-screen bg-[#F5F5F5] dark:bg-[#121212] text-slate-800 dark:text-[#E0E0E0] antialiased" style="--nav-h:12rem;">
+        {% if config.get('LOCAL_FAKE_PROVIDERS') %}
+        <div role="status" class="relative z-10 p-2 text-center text-sm">
+            Local preview — sample provider data. No email is sent.
+        </div>
+        {% endif %}
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
             <div class="absolute inset-0 bg-ov-accents"></div>
         </div>

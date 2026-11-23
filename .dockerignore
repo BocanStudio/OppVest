@@ -1,0 +1,18 @@
+# Allow only source and development fixtures into the build context.
+**
+!Dockerfile.dev
+!package.json
+!package-lock.json
+!requirements*.txt
+!apps/
+!apps/**
+!oppvest/
+!oppvest/**
+!dev/
+!dev/**
+!tests/
+!tests/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+apps/site/static/css/main.css
