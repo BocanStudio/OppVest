@@ -12,7 +12,9 @@ A PR should explain the problem, resulting behavior, validation, cost impact,
 rollout/rollback implications, and remaining owner decisions. Do not include tokens
 or raw provider responses containing personal information.
 
-The owner reviews and merges at their own pace. While the sprint PR awaits review,
-do not start dependent work or stack PRs. Production release is a separate owner
+The owner reviews and merges at their own pace. If any repository PR is open at
+Friday preflight, the Project Manager reports it and stops without delegating work.
+Do not automatically assign review revisions, start dependent work, or stack PRs.
+Production release is a separate owner
 action. The existing push-to-master auto-deployment must be disabled before the
 first merge. Do not upgrade GitHub to enable branch protections without approval.

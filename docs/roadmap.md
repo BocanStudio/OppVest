@@ -21,13 +21,20 @@ isolated checkout; untracked secrets and local environments are never copied.
 
 ## Sprint queue
 
-Each row is one sprint, ticket, and PR, at most four hours including tests and PR
-submission. Proceed in order only after the preceding PR is merged. Never add work
-to fill the time budget. Record actual checks and PR links as each slice completes.
+Each row is one sprint, ticket, and PR, at most four hours shared by the Project
+Manager and Engineer, including checks, tests, and handoff. Proceed in order only
+after the preceding PR is merged. Never add work to fill the time budget.
+
+States: **Queued → Ready → Awaiting review → Complete**; **Blocked** records a
+specific unmet dependency, owner decision, or operational prerequisite. Ready means
+all dependencies and owner gates are satisfied. Complete requires independently
+verified GitHub merge evidence; a closed/unmerged PR remains incomplete. Stored
+states are reconciled against current GitHub evidence at each Friday run. Any open
+repository PR blocks all new delegation, even if a later ticket appears Ready.
 
 | Milestone | Ticket | Deliverable / acceptance | State |
 | --- | --- | --- | --- |
-| A: reproducible preview | DEV-016 | Docker, fake providers, setup docs, home/API/form smoke checks; clean-checkout reproduction | Awaiting owner review |
+| A: reproducible preview | DEV-016 | Docker, fake providers, setup docs, home/API/form smoke checks; clean-checkout reproduction | Awaiting review — [PR #19](https://github.com/BocanStudio/OppVest/pull/19) |
 | A | DEV-017 | Observation contract, `/dashboard`, `/api/markets`, clearly labeled sample panels and empty/stale/unavailable states | Queued |
 | B: safe operation | DEV-018 | Resend config call, plaintext message, escaped HTML, bounded input/throttling, sanitized errors, free-preview copy; mocked regression tests | Queued |
 | B | DEV-019 | Terraform configuration, tool/provider pins, protected local state/import runbook; owner-run no-change import baseline | Queued |
@@ -40,15 +47,168 @@ to fill the time budget. Record actual checks and PR links as each slice complet
 | D | DEV-026 | Docker regression suite, responsive/accessibility/theme checks, 512 MiB resource checks, release evidence | Queued |
 | D | DEV-027 | Methodology/help, free tester messaging and feedback prompts, owner release packet | Queued |
 
+## Sprint task and acceptance records
+
+### DEV-016 — Reproducible development and workflow
+
+- **Tasks/features:** reconcile dependency files without changing the original dirty
+  checkout; provide local Docker, deterministic fake providers, built CSS, setup
+  instructions, regression checks, and the Friday manager/engineer operating contract.
+- **Dependencies:** audited baseline `62e8646`; no preceding sprint.
+- **Acceptance:** a clean committed export builds; home/CSS/forms/KPI and offline
+  failures pass in Docker; production entry-point compatibility is checked; manager
+  gates and PR verification pass controlled scenarios. Original edits remain intact.
+- **Owner decisions:** disable/verify production auto-deployment before merge;
+  validate quota, permissions, scheduled delegation and billing before activation.
+- **PR:** [#19](https://github.com/BocanStudio/OppVest/pull/19), open; not complete.
+
+### DEV-017 — Three-market fixture dashboard
+
+- **Tasks/features:** define the shared observation contract; build product views at
+  `/dashboard`, JSON at `/api/markets`, and provider-free `/healthz`; compose these
+  into the current service using the existing visual style and clearly labeled fixtures.
+- **Dependencies:** DEV-016 merged; repository has no open PRs.
+- **Acceptance:** all three panels render; source/unit/geography/period/fetch time
+  are present; valid, empty, stale and unavailable fixtures remain independent;
+  Docker checks and mobile/desktop, keyboard and light/dark inspection pass.
+- **Owner decisions:** none beyond the approved public US fixture scope; no real
+  provider activation or production release is included.
+- **PR:** not created.
+
+### DEV-018 — Existing-flow repairs and free-preview copy
+
+- **Tasks/features:** correct Resend configuration invocation and plaintext feedback;
+  escape HTML; bound/validate form input and throttle requests; sanitize provider
+  errors/logs; replace historical paid offers and Stripe-in-progress messaging.
+- **Dependencies:** DEV-017 merged.
+- **Acceptance:** mocked regression checks cover valid/invalid input, bot detection,
+  provider failures and throttling; responses expose no vendor detail or personal
+  data; newsletter double opt-in remains supported; no live test email is sent.
+- **Owner decisions:** no paid plan or offer activation; publishing is a later release.
+- **PR:** not created.
+
+### DEV-019 — Terraform adoption code and import procedure
+
+- **Tasks/features:** model the existing App Platform resource without replacement;
+  pin Terraform/provider versions; exclude/protect state and plans; document local
+  state backup, import, no-change baseline, drift and cost-change review.
+- **Dependencies:** DEV-018 merged; sanitized current service specification available.
+- **Acceptance:** local format/validation checks pass; configuration retains existing
+  identity/size/count/domain and prevents accidental destruction. The owner-run
+  import must produce a reviewed no-change baseline before adoption is accepted.
+- **Owner decisions:** import/state custody and every apply are separate release
+  actions; the Engineer only prepares code/runbooks and never applies or provisions.
+- **PR:** not created; owner adoption evidence may remain Blocked after code merge.
+
+### DEV-020 — Owner-run Ansible release and rollback
+
+- **Tasks/features:** add release preflight, approved Terraform orchestration,
+  owner-controlled production release branch, manual deployment/SHA verification,
+  smoke checks and rollback instructions. Terraform remains the only spec owner.
+- **Dependencies:** DEV-019 merged; any operational reliance on imported state waits
+  for the owner's verified adoption evidence.
+- **Acceptance:** syntax and mocked deployment tests cover success, failure, wrong
+  commit and rollback. No production API mutation occurs during development tests.
+- **Owner decisions:** release branch setup, auto-deploy removal, apply and deployment
+  require the separate owner/release process; no GitHub plan upgrade is assumed.
+- **PR:** not created.
+
+### DEV-021 — Qualify all three data sources
+
+- **Tasks/features:** verify exact BLS/FHFA/Board series and endpoints; record access,
+  price, public-display/reuse conditions, attribution, units, geography, cadence,
+  limits, revisions, freshness and outage behavior; capture small nonpersonal samples.
+- **Dependencies:** DEV-020 merged.
+- **Acceptance:** all source decisions are evidence-linked and machine-readable
+  samples support adapters. Unclear permission is an explicit activation blocker;
+  a free API key alone never establishes redistribution rights.
+- **Owner decisions:** approve qualified source activation. Paid sources, vendor
+  signup/commitments or materially different indicators require explicit decisions.
+- **PR:** not created.
+
+### DEV-022 — Jobs indicator end to end
+
+- **Tasks/features:** implement BLS national seasonally adjusted unemployment access,
+  normalization and display; keep transport/normalization separate from Flask routes.
+- **Dependencies:** DEV-021 merged and BLS source activation approved.
+- **Acceptance:** dated observation, percentage units and attribution are correct;
+  fixtures cover latest valid data, missing/annual-summary periods, malformed output
+  and timeout/outage; other panels remain usable; Docker regressions pass.
+- **Owner decisions:** any unresolved BLS access/usage permission blocks activation.
+- **PR:** not created.
+
+### DEV-023 — Housing indicator end to end
+
+- **Tasks/features:** implement FHFA national purchase-only HPI access, normalization
+  and annual percentage change using matching periods; explain index versus dollars.
+- **Dependencies:** DEV-022 merged and FHFA source activation approved.
+- **Acceptance:** correct series/seasonal adjustment/period and attribution; annual
+  change has known-result tests; missing comparison periods and revisions are safe;
+  provider failure does not break other panels; Docker regressions pass.
+- **Owner decisions:** reuse conditions and any proposed source substitution.
+- **PR:** not created.
+
+### DEV-024 — Quarterly public-equity indicator
+
+- **Tasks/features:** implement Board Z.1 aggregate public-corporate-equity market
+  value, candidate `LM883164115`, with quarter, units, source and methodology copy.
+- **Dependencies:** DEV-023 merged and Board source activation approved.
+- **Acceptance:** correct latest valid quarter and scaling; revised/missing/malformed
+  observations and outage are covered; UI clearly distinguishes aggregate value
+  from investment return or daily quotes; Docker regressions pass.
+- **Owner decisions:** series-specific reuse confirmation; licensed benchmarks remain out.
+- **PR:** not created.
+
+### DEV-025 — Shared cache and refresh resilience
+
+- **Tasks/features:** daily eligibility checks, one cross-worker refresh lock per
+  provider, bounded timeouts/response sizes/retries/disk use, atomic writes, retry
+  suppression, last-known-good data and bundled dated real-data cold-start snapshots.
+- **Dependencies:** DEV-024 merged; all three sources qualified and approved.
+- **Acceptance:** Docker tests cover concurrent workers, refresh eligibility, partial
+  failures, corrupted cache, retry suppression and restart; stale observation age is
+  separate from refresh failure; no database, worker or paid storage is provisioned.
+- **Owner decisions:** any added service/capacity is a new cost decision, not automatic.
+- **PR:** not created.
+
+### DEV-026 — Release-candidate verification
+
+- **Tasks/features:** run integrated Docker regression, responsive/theme/keyboard/
+  reduced-motion checks, secret/error inspection and bounded resource checks for the
+  existing 512 MiB instance; prepare release/rollback evidence and pending decisions.
+- **Dependencies:** DEV-025 merged; current data snapshot and release tooling available.
+- **Acceptance:** critical flows pass on a clean image; resource findings and limits
+  are recorded; no secrets/provider PII appear in public output; failed checks block
+  the release recommendation. No production load test or deployment is performed.
+- **Owner decisions:** actual vendor invoices, quotas, overage exposure and spending
+  controls must be reviewed before public release; alerts are not spending caps.
+- **PR:** not created.
+
+### DEV-027 — Tester handoff and release packet
+
+- **Tasks/features:** methodology/help, final free-preview messaging, feedback prompts,
+  known limitations and owner release checklist; prepare structured five-tester tasks.
+- **Dependencies:** DEV-026 merged; unresolved release findings explicitly recorded.
+- **Acceptance:** users can identify sources/dates and explain each indicator;
+  no account/payment is required; final Docker/touched-UI checks pass; owner receives
+  exact approved-commit, rollout/rollback and customer-feedback instructions.
+- **Owner decisions:** launch authorization, costs/overages and tester recruitment;
+  source permissions must be resolved. This PR does not publish or deploy the MVP.
+- **PR:** not created.
+
 ## Product and deployment contract
 
 DEV-016 verification: the pinned Docker image builds Tailwind; all 13 offline
 regression tests pass. The three-worker local preview renders and serves sample
 KPIs, with a visible fake-data label and working light/dark toggle. Production
 entry-point compatibility and dotenv defaults are checked in fresh subprocesses.
+The expanded suite passes 30 Docker tests: the 13 application regressions plus
+17 manager readiness, merge-reconciliation, selection and PR-verification scenarios.
 No cloud changes, hosted CI, live test emails, or production deployment are included.
-Friday automation remains inactive pending its quota/billing preflight. DEV-017
-becomes ready only after the owner merges DEV-016.
+The `OppVest Project Manager` action (`oppvest-project-manager`) is created paused
+for Friday 08:00 America/Denver. Activation remains gated on verified scheduled
+delegation, unattended permissions, quota visibility and no-paid-fallback settings.
+DEV-017 becomes ready only after the owner merges DEV-016.
 
 - Observations carry indicator, value, unit, geography, source/series/link,
   observation period, and successful fetch time. Source age and refresh failure

@@ -2,7 +2,20 @@
 
 - Read `docs/roadmap.md` and `docs/sprint-workflow.md` before selecting work.
 - Preserve owner edits. Use `codex/` branches and isolate work when the checkout is dirty.
-- One sprint PR may be open. Address its review requests or stop while it awaits review.
+- The authoritative MVP goals and sprint tasks are in `docs/roadmap.md`. Read the
+  current remote master version at each scheduled run, not a stale checkout or chat.
+- The Friday Project Manager checks deployment health and all GitHub PRs read-only.
+  Any open PR or deployment issue means report and stop; do not assign repairs or
+  review revisions automatically. Closed/unmerged PRs do not complete a sprint.
+- Only after readiness checks pass may the Project Manager spawn exactly one Engineer
+  subagent for the earliest eligible sprint. Wait for it, independently verify its PR
+  and test evidence, then end the session with a handoff. No further polling or auto-archive.
+- The Engineer implements one sprint in an isolated checkout, tests with local Docker,
+  updates the roadmap, commits/pushes a codex/ branch, and opens one PR to master.
+  Incomplete work uses a draft PR. Neither role starts another sprint in the same run.
+- Reconcile roadmap completion only from GitHub's verified merged PR evidence.
+- Use one exclusive local run lock for the whole manager/engineer session; never
+  remove a lock held by another run or bypass unavailable quota/billing evidence.
 - Develop and test locally with Docker and fake providers. Never send test email or
   subscriptions to live providers. Use the commands in README.md.
 - Existing approved subscriptions may continue. Before any new/increased charge or
@@ -17,5 +30,7 @@
 - Retain Flask/Jinja, Tailwind, vanilla JS, and current package names for the MVP.
 - Keep provider logic out of route handlers. Test failure isolation with fake responses.
 - The Friday sprint is at most four hours, with 20% of the five-hour window unused.
-  Quota is a separate limit: unattended work requires reliable quota visibility, a 20%
-  reserve, weekly capacity, and no paid fallback. If these cannot be established, stop.
+  Both agents share that budget and must finish by noon America/Denver. Quota is a
+  separate limit: unattended work requires reliable quota visibility, a 20% reserve,
+  weekly capacity, included-subscription authentication, and no paid fallback.
+  If these cannot be established, report and stop without spawning the Engineer.
