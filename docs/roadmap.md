@@ -236,6 +236,12 @@ DEV-017 becomes ready only after the owner merges DEV-016.
 
 ## Owner gates
 
+Saturday review/release is governed by [release-workflow.md](release-workflow.md).
+The standalone **OppVest DevOps Engineer** action (`oppvest-devops-engineer`) is
+active for Saturdays 08:00 America/Denver: Senior Engineer review, then Security
+Engineer review, then explicit owner acceptance before merge/deployment. It does
+not enable the paused Friday action or bypass cost, exact-commit and rollback gates.
+
 1. Disable and verify production auto-deployment before merging the first PR.
 2. Review the Terraform import/state procedure and no-change baseline. Every apply
    remains a separate owner-authorized release action.

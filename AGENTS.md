@@ -1,5 +1,15 @@
 # OppVest development
 
+- Saturday release work follows `docs/release-workflow.md`. The DevOps Engineer may
+  spawn a Senior Engineer and then a Security Engineer, sequentially, for read-only
+  reviews. It reports both results and waits for explicit owner acceptance tied to
+  the exact reviewed head and base before any merge or production change. The
+  release exception below never authorizes Friday development agents to deploy.
+- Only the DevOps release role, after that acceptance and satisfied cost/rollback
+  gates, may merge/deploy the approved change and restore the previous healthy
+  deployment on failure. No new/increased vendor charge is authorized. Never treat
+  an agent's review verdict as the owner's approval; changed code invalidates approval.
+
 - Read `docs/roadmap.md` and `docs/sprint-workflow.md` before selecting work.
 - Preserve owner edits. Use `codex/` branches and isolate work when the checkout is dirty.
 - The authoritative MVP goals and sprint tasks are in `docs/roadmap.md`. Read the
