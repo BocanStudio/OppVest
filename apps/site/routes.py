@@ -25,6 +25,7 @@ bp = Blueprint("main", __name__)
 
 @bp.get("/")
 def index():
+    # The landing page copy is kept in the content module.
     return render_template("index.html", **landing_content)
 
 
