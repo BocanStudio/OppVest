@@ -3,10 +3,12 @@
 # TODO: move all env variable loads to oppvest/core/config.py
 
 from pathlib import Path
+import os
 from dotenv import load_dotenv
 from flask import Flask
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+if os.getenv("OPPVEST_LOAD_DOTENV", "1") != "0":
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 def create_app():
