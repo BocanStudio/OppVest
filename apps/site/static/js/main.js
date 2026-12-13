@@ -3,48 +3,51 @@ document.addEventListener("DOMContentLoaded", () => {
   const btn = document.getElementById("mobile-menu-button");
   const menu = document.getElementById("mobile-menu");
   if (btn && menu) {
-    btn.addEventListener("click", () => {
-      menu.classList.toggle("hidden");
+    function setMenu(expanded) {
+      menu.classList.toggle("hidden", !expanded);
+      btn.setAttribute("aria-expanded", String(expanded));
+    }
+    btn.addEventListener("click", () => setMenu(menu.classList.contains("hidden")));
+    menu.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", () => {
+        setMenu(false);
+        const target = document.getElementById(link.hash.slice(1));
+        if (target) {
+          target.tabIndex = -1;
+          target.focus({ preventScroll: true });
+        }
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.classList.contains("hidden") && !modal.open) {
+        setMenu(false);
+        btn.focus();
+      }
     });
   }
 });
 
 // in-progress window
 const modal = document.getElementById("soonModal");
-const open = () => modal.classList.remove("opacity-0", "pointer-events-none");
-const close = () => modal.classList.add("opacity-0", "pointer-events-none");
-
-document.querySelectorAll("[in-progress]").forEach((el) =>
-  el.addEventListener("click", (e) => {
-    e.preventDefault();
-    open();
-  }),
-);
-
-modal.addEventListener("click", (e) => {
-  if (e.target === modal || e.target.hasAttribute("data-close")) close();
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") close();
-});
-
-// smooth scroll
-document
-  .querySelectorAll('a[href^="#"], a[href="' + window.location.pathname + '"]')
-  .forEach((anchor) => {
-    anchor.addEventListener("click", function (e) {
-      const target = this.getAttribute("href");
-      if (target === window.location.pathname) {
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (target.startsWith("#")) {
-        e.preventDefault();
-        const el = document.querySelector(target);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }
-    });
+let modalTrigger;
+document.querySelectorAll("[in-progress]").forEach((el) => {
+  el.setAttribute("aria-haspopup", "dialog");
+  el.addEventListener("click", (event) => {
+    event.preventDefault();
+    modalTrigger = el;
+    modal.showModal();
   });
+});
+modal.addEventListener("click", (event) => {
+  if (event.target.closest("[data-close]")) modal.close();
+  if (event.target === modal) {
+    const { top, right, bottom, left } = modal.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      modal.close();
+    }
+  }
+});
+modal.addEventListener("close", () => modalTrigger?.focus());
 
 // subscribe
 document.addEventListener("DOMContentLoaded", () => {
@@ -59,61 +62,28 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    okMsg.classList.add("invisible");
-    errMsg.classList.add("invisible");
+    if (btn.disabled) return;
+    okMsg.textContent = "";
     errMsg.textContent = "";
     btn.disabled = true;
 
     try {
-      const body = new FormData(form);
-
-      for (const [k, v] of body.entries()) console.log("FormData ->", k, v);
-
       const res = await fetch("/subscribe", {
         method: "POST",
-        body,
+        body: new FormData(form),
+        signal: AbortSignal.timeout(20000),
       });
 
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.ok) {
-        okMsg.classList.remove("invisible");
-
-        switch (data.info) {
-          case "pending_or_updated":
-            okMsg.textContent =
-              "Check your email inbox to confirm your subscription.";
-            break;
-          case "resent":
-            okMsg.textContent = "Confirmation resent. Check your email inbox.";
-            break;
-          case "already_pending":
-            okMsg.textContent =
-              "Confirmation email already sent. Be sure to check Promotions/Spam folders.";
-            break;
-          case "already_subscribed":
-            okMsg.textContent = "You're already subscribed - you're all set!";
-            break;
-          case "reinvited":
-            okMsg.textContent =
-              "We sent a new confirmation. Check your email inbox.";
-            break;
-          default:
-            okMsg.textContent =
-              "Check your email inbox to confirm your subscription.";
-        }
+        okMsg.textContent = "Request received. If confirmation is needed, check your inbox.";
         emailInput.value = "";
-        return;
       } else {
-        errMsg.textContent =
-          data.detail ||
-          data.error ||
-          "Something went wrong. Please try again.";
-        errMsg.classList.remove("invisible");
+        errMsg.textContent = "Could not subscribe. Check your email address and try again later.";
       }
-    } catch (e) {
-      errMsg.textContent = "Network error. Please try again.";
-      errMsg.classList.remove("invisible");
+    } catch {
+      errMsg.textContent = "Could not subscribe. Please try again later.";
     } finally {
       btn.disabled = false;
     }
@@ -131,82 +101,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!openBtn || !panel || !form) return;
 
-  function getNavHeightPx() {
-    const nav = document.getElementById("site-header");
-    if (nav) return nav.getBoundingClientRect().height;
-    return 0;
-  }
-  function scrollPanelIntoViewWithOffset() {
-    const NAV_HEIGHT = getNavHeightPx();
-
-    const card = panel.closest(".rounded-2xl.border") || panel;
-    const CUSHION = 12;
-
-    const y =
-      card.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT - CUSHION;
-    window.scrollTo({ top: y, behavior: "smooth" });
-
-    const firstInput = panel.querySelector("input, textarea");
-    if (firstInput) firstInput.focus();
-  }
-
-  // expand/collapse
   openBtn.addEventListener("click", () => {
-    const isExpanded = panel.classList.contains("grid-rows-[1fr]");
-
-    panel.classList.toggle("grid-rows-[0fr]", isExpanded);
-    panel.classList.toggle("grid-rows-[1fr]", !isExpanded);
-
-    if (!isExpanded) {
-      let done = false;
-      let fallbackTimer;
-
-      const onEnd = (e) => {
-        if (done) return;
-
-        if (e && e.target !== panel) return;
-
-        done = true;
-        panel.removeEventListener("transitionend", onEnd);
-        if (fallbackTimer) clearTimeout(fallbackTimer);
-        scrollPanelIntoViewWithOffset();
-      };
-
-      panel.addEventListener("transitionend", onEnd);
-      fallbackTimer = setTimeout(onEnd, 300);
-    }
+    const expanded = panel.hidden;
+    panel.hidden = !expanded;
+    openBtn.setAttribute("aria-expanded", String(expanded));
+    if (expanded) panel.querySelector("input").focus();
   });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    ok.classList.add("invisible");
-    err.classList.add("invisible");
+    if (sendBtn.disabled) return;
+    ok.textContent = "";
     err.textContent = "";
     sendBtn.disabled = true;
 
     try {
-      const body = new FormData(form);
-      const res = await fetch("/feedback", { method: "POST", body });
-      const ct = res.headers.get("content-type") || "";
-      const data = ct.includes("application/json")
-        ? await res.json()
-        : { ok: false, error: "non_json" };
-      console.log("Feedback response: ", data);
-
+      const res = await fetch("/feedback", {
+        method: "POST",
+        body: new FormData(form),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
-        ok.classList.remove("invisible");
+        ok.textContent = "Your feedback has been submitted, thanks!";
         form.reset();
       } else {
-        err.textContent =
-          data.detail ||
-          data.error ||
-          "Could not send feedback. Please try again.";
-        err.classList.remove("invisible");
+        err.textContent = "Could not send feedback. Check your details and try again later.";
       }
-    } catch (e) {
-      console.error(e);
-      err.textContent = "Network error. Please try again.";
-      err.classList.remove("invisible");
+    } catch {
+      err.textContent = "Could not send feedback. Please try again later.";
     } finally {
       sendBtn.disabled = false;
     }
@@ -323,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
         d.do_ok === true ? true : d.do_ok === false ? false : null,
       );
     } catch {
-      console.error("KPI load failed:", e);
+      console.error("KPI load failed");
     }
   }
   loadKpi();

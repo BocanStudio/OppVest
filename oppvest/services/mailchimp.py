@@ -1,12 +1,10 @@
 # pylint: disable=missing-module-docstring, missing-function-docstring, line-too-long, too-many-branches, too-many-return-statements, fixme
 
 import os
-import json
 import hashlib
-import logging
 import requests
 
-log = logging.getLogger(__name__)
+TIMEOUT = (2, 4)
 
 API_KEY = os.getenv("MAILCHIMP_API_KEY")
 DC = os.getenv("MAILCHIMP_SERVER_PREFIX")
@@ -28,26 +26,17 @@ def mc_upsert_pending(email: str, tags=None):
     payload = {"email_address": email, "status_if_new": "pending"}
     if tags:
         payload["tags"] = tags
-    r = requests.put(url, auth=AUTH, headers={
-                     "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
-    return r.status_code, (r.json() if r.content else {})
+    r = requests.put(url, auth=AUTH, json=payload, timeout=TIMEOUT, allow_redirects=False)
+    return r.status_code, (r.json() if r.content and r.status_code < 500 else {})
 
 
 def mc_get_member(email: str):
     url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
-    r = requests.get(url, auth=AUTH, timeout=10)
-    return r.status_code, (r.json() if r.content else {})
-
-
-def mc_resend_confirmation(email: str):
-    url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}/actions/resend-confirmation"
-    r = requests.post(url, auth=AUTH, timeout=10)
-    return r.status_code, (r.json() if r.content else {})
+    r = requests.get(url, auth=AUTH, timeout=TIMEOUT, allow_redirects=False)
+    return r.status_code, (r.json() if r.content and r.ok else {})
 
 
 def mc_patch_status(email: str, status: str):
     url = f"{BASE}/lists/{LIST_ID}/members/{_hash(email)}"
-    payload = {"status": status}
-    r = requests.patch(url, auth=AUTH, headers={
-                       "Content-Type": "application/json"}, data=json.dumps(payload), timeout=10)
-    return r.status_code, (r.json() if r.content else {})
+    r = requests.patch(url, auth=AUTH, json={"status": status}, timeout=TIMEOUT, allow_redirects=False)
+    return r.status_code, {}

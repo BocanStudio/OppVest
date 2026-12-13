@@ -12,7 +12,11 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 def create_app():
     app = Flask(__name__)
 
+    from apps.site.form_input import FormThrottle
     from apps.site.routes import bp as main_bp
+
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+    app.extensions["marketing_form_throttle"] = FormThrottle()
     app.register_blueprint(main_bp)
 
     return app
