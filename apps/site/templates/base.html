@@ -42,7 +42,7 @@
                     <span class="dark:hidden">☾ Dark</span>
                     <span class="hidden dark:inline">☀︎ Light</span>
                 </button>
-                <button id="mobile-menu-button"
+                <button id="mobile-menu-button" type="button" aria-label="Menu" aria-controls="mobile-menu" aria-expanded="false"
                     class="lg:hidden inline-flex items-center rounded-md border border-black dark:border-[#E0E0E0] px-3 py-1 text-sm hover:bg-slate-100
                             ring hover:ring-2 dark:hover:ring-4 dark:ring-[#444444]">
                     &#8801;
@@ -110,8 +110,9 @@
             {% block content %}{% endblock %}
         </main>
 
-        <div id="soonModal" class="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity">
-            <div class="w-[90vw] max-w-md rounded-2xl bg-white dark:bg-[#888888] p-6 shadow-xl">
+        <dialog id="soonModal" aria-labelledby="soon-title" aria-describedby="soon-description"
+                class="fixed inset-0 m-auto w-[90vw] max-w-md rounded-2xl bg-white dark:bg-[#888888] p-6 shadow-xl backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+            <div>
                 <div class="flex items-start gap-3">
                     <div class="grid h-10 w-10 place-items-center rounded-full bg-green-600/10">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -119,16 +120,16 @@
                         </svg>
                     </div>
                     <div class="flex-1">
-                        <h3 class="text-lg font-semibold">Coming soon</h3>
-                        <p class="mt-1 text-sm text-slate-600 dark:text-white">This feature is currently in development. Check back soon!</p>
+                        <h3 id="soon-title" class="text-lg font-semibold">Coming soon</h3>
+                        <p id="soon-description" class="mt-1 text-sm text-slate-600 dark:text-white">This feature is currently in development. Check back soon!</p>
                     </div>
-                    <button data-close class="ml-2 rounded-md p-2 text-slate-600 dark:text-white hover:text-slate-700 dark:hover:bg-[#052e16]">&times;</button>
+                    <button type="button" aria-label="Dismiss" data-close class="ml-2 rounded-md p-2 text-slate-600 dark:text-white hover:text-slate-700 dark:hover:bg-[#052e16]">&times;</button>
                 </div>
                 <div class="mt-6 flex justify-end gap-2">
-                    <button data-close class="rounded-lg px-3 py-1.5 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#052e16]">Close</button>
+                    <button type="button" autofocus data-close class="rounded-lg px-3 py-1.5 text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-[#052e16]">Close</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
         <footer class="bottom-3 z-300 mx-3 sm:mx-30 text-center bg-[#F5F5F5] dark:bg-[#121212] border rounded-2xl dark:border-[#444444]">
             
