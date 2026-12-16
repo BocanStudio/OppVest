@@ -23,7 +23,8 @@ The Python suite denies socket creation and Requests transport and mocks provide
 
 ## Keep / change / defer ledger
 
-- **Keep:** `apps/site` Flask/Jinja, content/assets, `/`, `POST /subscribe`, `POST /feedback`, Tailwind/PostCSS and `Procfile.site` (Gunicorn). Keep the status cards, fetch and `GET /api/kpi`: template, JS and Python are linked consumers and external/operator dependencies and public-field intent are unverified. No KPI provider or schema change.
+- **Keep:** `apps/site` Flask/Jinja, content/assets, the Development Status section and its `#status` link, `/`, `POST /subscribe`, `POST /feedback`, Tailwind/PostCSS and `Procfile.site` (Gunicorn).
+- **Retire (OV-M06):** The owner confirmed there are no intended consumers of the public KPIs. The cards, browser fetch and server-side provider aggregation are gone; `GET /api/kpi` now returns `404`. Mailchimp and Resend still serve the two forms. Reverting this retirement would restore public metrics and the provider reads, so review that exposure before approving a revert.
 - **Change:** Remove redundant About ID, unused form status markup, personal-data browser logging and unused explicit confirmation-resend helper. Forms accept form data or JSON strings with validated email and bounds. New subscriptions request pending confirmation; repeated pending/subscribed requests do not explicitly send another confirmation. A fresh submission may request pending for an unsubscribed member; cleaned/archived members are not reactivated. Subscription responses do not report individual membership state. Feedback sends escaped HTML plus plain text and uses validated reply-to; it omits IP and page URL. Provider failures are generic and provider calls disable redirects and set connect/read timeouts (not a hard wall-clock deadline).
 - **Defer:** `apps/api`, `apps/app`, matching requirements, Procfiles and `.tmuxp.yaml` entries. The Procfiles reference the factories, tmux still names the legacy entrypoints, and the external build/deployment consumers are not verified. Do not remove or change runtime/build configuration on that basis. Throttle state is bounded, hashed and process-local; it resets on restart, does not coordinate Gunicorn workers and may group users behind a proxy. Do not trust arbitrary forwarding headers; any shared/edge controls require separate operational review.
 
@@ -31,6 +32,6 @@ The Python suite denies socket creation and Requests transport and mocks provide
 
 - Subscription: `MAILCHIMP_API_KEY`, `MAILCHIMP_SERVER_PREFIX`, `MAILCHIMP_LIST_ID`.
 - Feedback: `RESEND_API_KEY`, `FEEDBACK_PROVIDER`, `FEEDBACK_TO`, `FEEDBACK_FROM`.
-- Retained KPIs additionally use `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_TOKEN`, `DO_API_TOKEN`, `DO_APP_ID`; also use Mailchimp and Resend configuration. Entrypoint/Procfile: `PORT`.
+- Entrypoint/Procfile: `PORT`. The retired KPI integration no longer reads GitHub or DigitalOcean settings from the Flask site. No live configuration or credentials are changed by this code cleanup.
 
 Rollback before merge is to leave the candidate unmerged. After an owner merge, prepare a reviewed revert of the cleanup commit and rebuild CSS; only a separately authorized operator may act on a production rollback. No schema, data, secrets or infrastructure changes are included.

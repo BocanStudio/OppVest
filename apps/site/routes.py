@@ -7,7 +7,6 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 from requests import RequestException
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from oppvest.services.kpi import aggregate_kpi
 from oppvest.services.mailchimp import (
     mc_get_member,
     mc_has_config,
@@ -127,8 +126,3 @@ def feedback():
         pass
     log.warning("Feedback provider unavailable")
     return form_error("unavailable", 503)
-
-
-@bp.get("/api/kpi")
-def api_kpi():
-    return jsonify({"ok": True, "data": aggregate_kpi()})
