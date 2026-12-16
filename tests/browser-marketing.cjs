@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const [htmlFile, staticDir, mode] = process.argv.slice(2);
+const [htmlFile, staticDir] = process.argv.slice(2);
 const origin = 'http://oppvest.invalid';
 const wait = (page, selector, pattern) => page.waitForFunction(
   ([selector, pattern]) => new RegExp(pattern).test(document.querySelector(selector)?.textContent || ''),
@@ -23,7 +23,6 @@ const wait = (page, selector, pattern) => page.waitForFunction(
       const errors = [];
       const posts = [];
       const missed = [];
-      let kpiRequests = 0;
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {
         if (/reader@example\.invalid|synthetic diagnostic/.test(message.text())) errors.push('form data logged');
@@ -32,10 +31,6 @@ const wait = (page, selector, pattern) => page.waitForFunction(
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
         if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: html });
-        if (url.pathname === '/api/kpi') {
-          kpiRequests += 1;
-          return route.fulfill({ json: { data: { mc_subscribed: 42 } } });
-        }
         if (['/subscribe', '/feedback'].includes(url.pathname)) {
           assert.equal(route.request().method(), 'POST');
           posts.push(url.pathname);
@@ -50,21 +45,15 @@ const wait = (page, selector, pattern) => page.waitForFunction(
         return route.abort();
       });
       await page.goto(origin);
-      await wait(page, '#kpi-mc-subscribed', '^42$');
+      assert.equal(await page.getByRole('heading', { name: 'Development Status' }).isVisible(), true);
+      assert.equal(await page.locator('#kpi, [id^="kpi-"], [data-tooltip]').count(), 0);
+      assert.equal(await page.getByRole('heading', { name: 'Key Performance Indicators' }).count(), 0);
       const duplicateIds = await page.locator('[id]').evaluateAll(els => els.map(e => e.id).filter((id, i, ids) => ids.indexOf(id) !== i));
       const missingAnchors = await page.locator('a[href^="#"]:not([in-progress])').evaluateAll(
         links => links.map(link => link.hash.slice(1)).filter(id => !document.getElementById(id)),
       );
       assert.deepEqual(missingAnchors, []);
-      assert.deepEqual(missed, []);
-      if (mode === 'baseline') {
-        await page.locator('a[in-progress]:visible').first().press('Enter');
-        console.log(`${width}px baseline: duplicate IDs ${duplicateIds.join(', ')}; modal focuses ${await page.evaluate(() => document.activeElement.tagName)}; feedback field labels ${await page.locator('#submit-form label').count()}`);
-        await context.close();
-        continue;
-      }
       assert.deepEqual(duplicateIds, []);
-      assert.equal(kpiRequests, 1);
       if (width < 1000) {
         const menu = page.getByRole('button', { name: 'Menu' });
         await menu.press('Enter');
@@ -99,7 +88,8 @@ const wait = (page, selector, pattern) => page.waitForFunction(
       await wait(page, '#submit-success[role="status"]', 'submitted');
       assert.deepEqual(posts, ['/subscribe', '/feedback', '/feedback']);
       assert.deepEqual(errors, []);
-      console.log(`${width}px: nav, assets, keyboard modal, labels and mocked forms passed`);
+      assert.deepEqual(missed, [], 'unexpected same-origin requests (including any retired KPI fetch)');
+      console.log(`${width}px: status visible, no KPI markup or fetch; nav, assets, keyboard modal and mocked forms passed`);
       await context.close();
     }
   } finally {

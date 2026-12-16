@@ -30,14 +30,20 @@ class MarketingTest(unittest.TestCase):
         self.socket.assert_not_called()
 
     def test_public_contract_and_generated_assets(self):
-        with patch("apps.site.routes.aggregate_kpi", return_value={"mc_subscribed": 42}):
-            self.assertEqual(self.client.get("/api/kpi").json["data"]["mc_subscribed"], 42)
         for route in ("/", "/static/css/main.css", "/static/js/main.js", "/static/img/logo.png"):
             with self.client.get(route) as response:
                 self.assertEqual(response.status_code, 200, route)
                 self.assertGreater(len(response.data), 100, route)
         for route in ("/subscribe", "/feedback"):
             self.assertEqual(self.client.get(route).status_code, 405)
+
+    def test_marketing_kpis_are_retired(self):
+        self.assertEqual(self.client.get("/api/kpi?_=1").status_code, 404)
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="status"', page)
+        self.assertIn("About the Developer", page)
+        self.assertNotIn("Key Performance Indicators", page)
+        self.assertNotIn('id="kpi', page)
 
     def test_opt_in_and_repeat(self):
         with patch.object(requests, "put", return_value=reply(201, {"status": "pending"})) as put:

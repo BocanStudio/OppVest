@@ -121,11 +121,6 @@ landing_content = {
         {"title": "About the Developer",
          "text": "Hi — I’m the solo developer behind OppVest. Like a lot of people, I wanted a clear way to see how my career, home, and investments connect over time. Every tool I found was either too narrow or too complex, so I started building one myself. OppVest is my way of combining real data with simple planning tools to help people make confident financial moves without getting lost in spreadsheets.",
 
-         "signature": " - OppVest Dev",
-         "signups": "0",
-         "subscriptions": "0",
-         "feedback": "0",
-         "commit": "16 Oct 2025",
-         "feature": "Landing Page: Integrate API to update KPIs on Landing Page"}
+         "signature": " - OppVest Dev"}
     ]
 }

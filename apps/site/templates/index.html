@@ -227,147 +227,19 @@
     <h2 id="status" class="scroll-mt-[6rem] mt-24 text-4xl font-bold text-center">
         Development Status
     </h2>
-    <section id="kpi" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:min-h-[calc(100vh-var(--nav-h))] max-w-5xl mx-auto">
+    <section aria-labelledby="status" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-5xl mx-auto">
         {% for f in developer %}
             <div class="rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm dark:shadow-[#444444] hover:shadow-lg 
                     transition-transform duration-300 hover:-translate-y-1">
                 <h2 class="text-2xl font-semibold text-center mb-4">{{ f.title }}</h2>
                 <p class="mt-4 text-slate-600 dark:text-[#B0B0B0] text-justify">{{ f.text }}</p>
-                <p class="mt-4 text-slate-600 dark:text-[#B0B0B0] px-[10rem]">{{ f.signature }}</p>
+                <p class="mt-4 text-right text-slate-600 dark:text-[#B0B0B0]">{{ f.signature }}</p>
             </div>
         {% endfor %}
-            <div class="grid grid-cols-3 gap-6 text-center">
-              <h2 class="mt-6 text-2xl font-semibold text-center col-span-3">Key Performance Indicators</h2>
-
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1">
-                <p class="text-3xl font-bold text-green-700">-</p>
-                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Sign Ups</p>
-                <!-- tooltip to be added in future feature update
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 hover: text-slate-600 text-lg" 
-                        aria-label="Vendor: Stripe"
-                        data-tooltip="stripe-tooltip">
-                    ⓘ
-                </button>
-                <div id="stripe-tooltip" 
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border bg-white px-2 py-1 text-xs text-slate-700 shadow-sm">
-                </div>
-                -->
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1">
-                <p id="kpi-mc-subscribed" class="text-3xl font-bold text-blue-700">-</p>
-                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Subscriptions</p>
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
-                        aria-label="Vendor: Mailchimp"
-                        data-tooltip="mailchimp-tooltip">
-                    ⓘ
-                </button>
-                <div id="mailchimp-tooltip" 
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
-                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
-                    Source: Mailchimp Audience API
-                </div> 
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1">
-                <p id="kpi-resend-30d" class="text-3xl font-bold text-indigo-700">-</p>
-                <p class="text-slate-500 dark:text-[#B0B0B0] text-sm text-center">Feedback</p>
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
-                        aria-label="Vendor: Resend"
-                        data-tooltip="resend-tooltip">
-                    ⓘ 
-                </button>
-                <div id="resend-tooltip" 
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
-                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
-                    Source: Resend Emails API
-                </div>
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
-                <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Commit:</p>
-                    <p id="kpi-gh-commit" class="text-slate-500 dark:text-[#B0B0B0] text-sm">-</p>
-                </div>
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
-                        aria-label="Vendor: GitHub"
-                        data-tooltip="github1-tooltip">
-                    ⓘ
-                </button>
-                <div id="github1-tooltip" 
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
-                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
-                    Source: GitHub REST API
-                </div>
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
-                <div class="flex flex-wrap items-center gap-2 ml-4"> 
-                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Release:</p>
-                    <p id="kpi-gh-release" class="text-slate-500 dark:text-[#B0B0B0] text-sm">-</p>
-                </div>
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
-                        aria-label="Vendor: GitHub"
-                        data-tooltip="github2-tooltip">
-                    ⓘ
-                </button>
-                <div id="github2-tooltip"
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
-                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
-                    Source: GitHub REST API
-                </div>
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
-                <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Latest Deployment:</p>
-                    <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span id="kpi-do-dot" class="inline-block h-2.5 w-2.5 rounded-full bg-slate-300"></span>
-                        <span id="kpi-do-status" class ="text-slate-600 dark:text-[#B0B0B0] text-sm font-medium whitespace-nowrap">-</span>
-                        <span class="text-slate-400 dark:text-[#B0B0B0] text-sm select-none">•</span>
-                        <span id="kpi-do-when" class="text-slate-500 dark:text-[#B0B0B0] text-sm whitespace-nowrap">-</span>
-                    </div>
-                </div>
-                <button 
-                        class="absolute right-2 top-2 text-slate-400 dark:text-[#B0B0B0] hover:text-slate-600 dark:hover:text-[#E0E0E0] text-lg" 
-                        aria-label="Vendor: DigitalOcean"
-                        data-tooltip="digitalocean-tooltip">
-                    ⓘ
-                </button>
-                <div id="digitalocean-tooltip"
-                        role="toolip" 
-                        class="absolute right-2 top-7 z-10 hidden whitespace-nowrap rounded-md border dark:border-[#444444] 
-                                bg-[#F5F5F5] dark:bg-[#121212] px-2 py-1 text-xs text-slate-700 dark:text-[#B0B0B0] shadow-sm">
-                    Source: DigitalOcean App Platform API
-                </div>
-              </div>
-              
-              <div class="relative group p-2 sm:p-4 bg-[#F5F5F5] dark:bg-[#121212] rounded-xl border dark:border-[#444444] shadow-sm dark:shadow-[#444444] hover:shadow-lg 
-                        transition-transform duration-300 hover:-translate-y-1 col-span-3">
-                <div class="flex flex-wrap items-center gap-2 ml-4">
-                    <p class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0] whitespace-nowrap">Feature In Progress:</p>
-                    <p class="text-slate-500 dark:text-[#B0B0B0] text-sm">Stripe integration to process new user sign ups.</p>
-                </div>
-              </div>
-
-            </div>
-        <div class="grid-cols-1 sm:col-span-2"></div>
+        <div class="self-start rounded-2xl border dark:border-[#444444] bg-[#F5F5F5] dark:bg-[#121212] p-6 shadow-sm">
+            <h3 class="text-lg font-semibold text-slate-700 dark:text-[#E0E0E0]">Feature In Progress:</h3>
+            <p class="mt-2 text-slate-600 dark:text-[#B0B0B0]">Stripe integration to process new user sign ups.</p>
+        </div>
     </section>
 
 {% endblock %}
