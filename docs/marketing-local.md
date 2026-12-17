@@ -12,11 +12,33 @@ python -m unittest discover -s tests -v
 flask --app apps.site:create_app run --host 127.0.0.1
 ```
 
-Generated `apps/site/static/css/main.css` is untracked; build before running. `npm test` is a placeholder. For browser checks, install Playwright 1.56.1 and its bundled Chromium in an isolated tool directory with compatible Chromium system libraries. Render the page in-process without credentials, then use intercepted static/form requests (no local HTTP server required):
+Generated `apps/site/static/css/main.css` is untracked; build before running. `npm test` is a placeholder. Stop the Flask development server with Ctrl+C when finished.
+
+## Build and runtime dependencies
+
+| Layer | Where to look | What it does |
+| --- | --- | --- |
+| CSS build | `package.json`, `package-lock.json`, `postcss.config.js` | Node/npm install the locked tree; the Tailwind CLI compiles the source CSS. Node does not serve the Flask site. |
+| Python web runtime | `requirements.site.txt` and root `requirements.txt` both include `requirements.base.txt` | Flask handles routing, Jinja renders the templates, and Werkzeug provides the WSGI utilities. `python-dotenv` loads local configuration; Requests is the HTTP client for the form providers. Gunicorn hosts the WSGI app. Requests and Gunicorn have minimum versions, not exact pins; record the resolved environment with `python -m pip freeze` when reproducing a result. |
+| Entrypoint | `Procfile.site` and `apps/site/__init__.py` | The checked-in Procfile starts three Gunicorn workers using `apps.site:create_app()`. The factory registers the marketing routes. This describes the repository, not the active deployment configuration. |
+
+After building CSS, you can check that Gunicorn can load the same factory without binding a port or sending form requests:
 
 ```sh
-python -c 'import sys; from apps.site import create_app; sys.stdout.buffer.write(create_app().test_client().get("/").data)' > /tmp/oppvest-render.html
-NODE_PATH=/path/to/browser-tooling/node_modules node tests/browser-marketing.cjs /tmp/oppvest-render.html apps/site/static
+python -m gunicorn --check-config 'apps.site:create_app()'
+```
+
+## Mocked browser check
+
+Install Playwright 1.56.1 and its bundled Chromium in an isolated tool directory with compatible Chromium system libraries. Render the page in-process without credentials, then use intercepted static/form requests (no local HTTP server required):
+
+```sh
+(
+  render=$(mktemp) || exit 1
+  trap 'rm -f "$render"' EXIT
+  python -c 'import sys; from apps.site import create_app; r = create_app().test_client().get("/"); assert r.status_code == 200; sys.stdout.buffer.write(r.data)' > "$render" &&
+  NODE_PATH=/path/to/browser-tooling/node_modules node tests/browser-marketing.cjs "$render" apps/site/static
+)
 ```
 
 The Python suite denies socket creation and Requests transport and mocks provider HTTP calls. Browser checks intercept all requests, abort external ones, and disable service workers. Do not supply real addresses, provider configuration, or production credentials. Tests do not establish real provider behavior or screen-reader speech output.
@@ -34,4 +56,6 @@ The Python suite denies socket creation and Requests transport and mocks provide
 - Feedback: `RESEND_API_KEY`, `FEEDBACK_PROVIDER`, `FEEDBACK_TO`, `FEEDBACK_FROM`.
 - Entrypoint/Procfile: `PORT`. The retired KPI integration no longer reads GitHub or DigitalOcean settings from the Flask site. No live configuration or credentials are changed by this code cleanup.
 
-Rollback before merge is to leave the candidate unmerged. After an owner merge, prepare a reviewed revert of the cleanup commit and rebuild CSS; only a separately authorized operator may act on a production rollback. No schema, data, secrets or infrastructure changes are included.
+## Rollback
+
+Before merge, leave the candidate unmerged. After merge, identify the exact change to undo and prepare a separately reviewed revert. A documentation-only revert needs no app or CSS change. For a runtime or CSS revert, rebuild CSS and run the offline Flask checks on the revert candidate. Keep the cleanup and KPI retirement separate: reverting KPI retirement would restore the public endpoint and provider reads, so do not use that revert for an unrelated regression. Only a separately authorized operator may act on a production rollback.
