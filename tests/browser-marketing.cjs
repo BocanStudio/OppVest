@@ -34,7 +34,7 @@ const wait = (page, selector, pattern) => page.waitForFunction(
         if (['/subscribe', '/feedback'].includes(url.pathname)) {
           assert.equal(route.request().method(), 'POST');
           posts.push(url.pathname);
-          return url.pathname === '/subscribe' || posts.filter(p => p === '/feedback').length > 1
+          return posts.filter(p => p === url.pathname).length > 1
             ? route.fulfill({ json: { ok: true } })
             : route.fulfill({ status: 503, json: { ok: false, detail: 'synthetic diagnostic' } });
         }
@@ -56,9 +56,17 @@ const wait = (page, selector, pattern) => page.waitForFunction(
       assert.deepEqual(duplicateIds, []);
       if (width < 1000) {
         const menu = page.getByRole('button', { name: 'Menu' });
+        const nav = page.locator('#mobile-menu');
+        const about = nav.locator('a[href="#about"]');
         await menu.press('Enter');
         assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-        await page.locator('#mobile-menu a[href="#about"]').press('Enter');
+        await about.focus();
+        await page.keyboard.press('Escape');
+        await nav.waitFor({ state: 'hidden' });
+        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+        assert.equal(await menu.evaluate(el => el === document.activeElement), true);
+        await page.keyboard.press('Enter');
+        await about.press('Enter');
         assert.equal(await menu.getAttribute('aria-expanded'), 'false');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'about');
         assert.equal(new URL(page.url()).hash, '#about');
@@ -73,10 +81,16 @@ const wait = (page, selector, pattern) => page.waitForFunction(
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
-      const subscribe = page.locator('#email');
+      const subscribe = page.getByRole('form', { name: 'Subscribe to OppVest updates' }).getByRole('textbox', { name: 'Email', exact: true });
       await subscribe.fill('reader@example.invalid');
       await subscribe.press('Enter');
-      await wait(page, '#subscribe-success[role="status"]', 'Request received');
+      await wait(page, '#subscribe-error[role="alert"]', '^Could not subscribe');
+      assert.equal(await subscribe.inputValue(), 'reader@example.invalid');
+      assert.equal(await page.locator('#subscribe-success').textContent(), '');
+      await subscribe.press('Enter');
+      await wait(page, '#subscribe-success[role="status"]', '^Request received');
+      assert.equal(await subscribe.inputValue(), '');
+      assert.equal(await page.locator('#subscribe-error').textContent(), '');
       assert.equal(await page.locator('#feedback-panel').isVisible(), false);
       await page.locator('#submit-button').press('Enter');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'feedback-name');
@@ -86,7 +100,8 @@ const wait = (page, selector, pattern) => page.waitForFunction(
       await wait(page, '#submit-error[role="alert"]', '^Could not send feedback');
       await page.locator('#feedback-send').press('Enter');
       await wait(page, '#submit-success[role="status"]', 'submitted');
-      assert.deepEqual(posts, ['/subscribe', '/feedback', '/feedback']);
+      assert.equal(await page.locator('#submit-error').textContent(), '');
+      assert.deepEqual(posts, ['/subscribe', '/subscribe', '/feedback', '/feedback']);
       assert.deepEqual(errors, []);
       assert.deepEqual(missed, [], 'unexpected same-origin requests (including any retired KPI fetch)');
       console.log(`${width}px: status visible, no KPI markup or fetch; nav, assets, keyboard modal and mocked forms passed`);
